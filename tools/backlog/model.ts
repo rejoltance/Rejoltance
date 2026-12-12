@@ -185,7 +185,15 @@ export function expand(data: Backlog): Issue[] {
       labels: [...(item.labels ?? [])], minutes: leafMinutes(item, item.h), assignee: item.who, status: item.status, priority: item.priority,
     }, data, sprintEnd(item.sprint)));
   }
-  return issues;
+  return issues.map((i) => (i.minutes ? { ...i, description: withEstimate(i.description, i.minutes) } : i));
+}
+
+/** Adds "*Szacunek czasu:* 2h" above the footer, so the estimate is visible even where Jira hides time tracking. */
+function withEstimate(description: string, minutes: number): string {
+  const at = description.indexOf('----\n_Źródło');
+  const body = (at < 0 ? description : description.slice(0, at)).trimEnd();
+  const rest = at < 0 ? '' : `\n\n${description.slice(at)}`;
+  return `${body ? `${body}\n\n` : ''}*Szacunek czasu:* ${formatMinutes(minutes)}${rest}`;
 }
 
 // ------------------------------------------------------------------------------------------ validate

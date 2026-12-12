@@ -4,6 +4,27 @@
 
 export interface Auth { token?: string; user?: string; password?: string }
 
+/** HTTP error with the status and the full response body (Jira puts per-field errors in `errors`). */
+export class AtlassianError extends Error {
+  readonly status: number;
+  readonly body: string;
+
+  constructor(method: string, url: string, status: number, body: string) {
+    super(`HTTP ${status} on ${method} ${url}: ${body.slice(0, 400)}`);
+    this.status = status;
+    this.body = body;
+  }
+
+  /** Field ids rejected by Jira (`{"errors": {"customfield_1": "…"}}`), empty when the body has none. */
+  fieldErrors(): Record<string, string> {
+    try {
+      return (JSON.parse(this.body) as { errors?: Record<string, string> }).errors ?? {};
+    } catch {
+      return {};
+    }
+  }
+}
+
 export class AtlassianClient {
   readonly #base: string;
   readonly #headers: Record<string, string>;
@@ -20,7 +41,7 @@ export class AtlassianClient {
     const url = `${this.#base}${path}${params ? `?${new URLSearchParams(params)}` : ''}`;
     const response = await fetch(url, { method, headers: this.#headers, body: payload === undefined ? undefined : JSON.stringify(payload), signal: AbortSignal.timeout(30_000) });
     const text = await response.text();
-    if (!response.ok) throw new Error(`HTTP ${response.status} on ${method} ${url}: ${text.slice(0, 400)}`);
+    if (!response.ok) throw new AtlassianError(method, url, response.status, text);
     return (text ? JSON.parse(text) : {}) as T;
   }
 }

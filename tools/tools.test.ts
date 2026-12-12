@@ -61,6 +61,7 @@ h_by = { ola = 2 }
     ]);
     expect(issues[0].labels).toEqual(['spotkanie', 'praca-grupowa']);
     expect(issues[1].summary).toBe('Spotkanie #1 — Ala');
+    expect(issues[1].description).toMatch(/^Przydział czasu dla: Ala Nowak, w zadaniu zespołowym „Spotkanie #1”\.\n\n\*Szacunek czasu:\* 3h\n\n----\n/);
     expect(teamShares({ team: 'all', h_total: 1 }, data.member).map((s) => s.minutes)).toEqual([30, 30]);
   });
 
@@ -121,6 +122,7 @@ describe('Jira diff', () => {
     });
     expect(d.move).toEqual({ sprint: 'S1' });
     expect(d.status).toBe('Gotowe');
+    expect(diffIssue({ id: 'x', type: 'Zadanie', summary: 'Stary', description: '', labels: [], minutes: 90 }, current, { ...ctx, estimates: false }).changes).toEqual([]);
   });
 
   it('never clears fields, never touches closed sprints and sends open ones to the backlog', () => {

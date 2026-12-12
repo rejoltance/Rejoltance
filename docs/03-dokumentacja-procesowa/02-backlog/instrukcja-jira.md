@@ -138,6 +138,14 @@ W gicie zostaje klucz `REJ`, w Jirze projekt ma klucz `PT2026GCGS`. **Numer jest
 
 ---
 
+## Szacunek czasu (Original Estimate)
+
+Na ekranach projektu `PT2026GCGS` nie ma dziś pola **Śledzenie czasu**, więc Jira nie przyjmuje szacunku przez API (stan z 2026-12-12). Skrypt wykrywa to sam, wypisuje jedno ostrzeżenie i wpisuje szacunek do opisu zgłoszenia (*Szacunek czasu:* 2h). `jira:report` bierze wtedy szacunki z backlogu. Logowanie czasu (`jira:worklog`, **Zaloguj pracę**) działa normalnie.
+
+Gdy prowadzący doda pole *Śledzenie czasu* do ekranów projektu, kolejny `npm run jira:push` uzupełni szacunki we wszystkich zgłoszeniach.
+
+---
+
 ## Czego skrypt nie robi
 
 - Nie czyści pól: puste `who`, `sp` albo `status` w backlogu nie usuwają wartości z Jiry.

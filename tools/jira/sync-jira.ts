@@ -16,7 +16,7 @@
 // Token: JIRA_PERSONAL_TOKEN (the npm scripts load .env); never put it on the command line.
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { AtlassianClient } from '../atlassian.ts';
+import { AtlassianClient, AtlassianError } from '../atlassian.ts';
 import {
   type Backlog, expand, fmtHours, formatMinutes, type Issue, KEYS_FILE, keysText, loadBacklog, loadKeys, type Sprint, validate, validateKeys,
 } from '../backlog/model.ts';
@@ -56,6 +56,8 @@ export interface Context {
   login: (member: string) => string | undefined;
   sprintIdOf: (sprint: string) => number | undefined;
   sprintState: (id: number) => string | undefined;
+  /** false when the project's edit screens have no time tracking: estimates then live only in the description. */
+  estimates?: boolean;
 }
 export interface Diff {
   changes: string[];
@@ -84,7 +86,7 @@ export function diffIssue(spec: Issue, current: JiraIssue, ctx: Context): Diff {
     } else d.warnings.push('opis w Jirze napisano ręcznie — zostawiam go');
   }
   if (spec.sp !== undefined && current.sp !== spec.sp) set('SP', ctx.fields.sp, current.sp, spec.sp);
-  if (spec.minutes !== undefined && current.estimateSeconds !== spec.minutes * 60) {
+  if (ctx.estimates !== false && spec.minutes !== undefined && current.estimateSeconds !== spec.minutes * 60) {
     set('szacunek', 'timetracking', current.estimateSeconds === undefined ? undefined : formatMinutes(Math.round(current.estimateSeconds / 60)),
       formatMinutes(spec.minutes), { originalEstimate: formatMinutes(spec.minutes) });
   }
@@ -232,7 +234,28 @@ async function connect(url: string): Promise<Setup | undefined> {
     sprintIdOf: (s) => (typeof keys[s] === 'number' ? (keys[s] as number) : undefined),
     sprintState: (id) => jiraSprints.get(id)?.state,
   };
+  // Time tracking is settable only if it is on the edit screen; check one existing issue of the project.
+  const sample = [...jira.keys()][0];
+  if (sample) {
+    const meta = await client.request<{ fields?: Record<string, unknown> }>('GET', `/rest/api/2/issue/${sample}/editmeta`);
+    ctx.estimates = 'timetracking' in (meta.fields ?? {});
+  }
   return { ...base, issues: expand(data), client, fields, jiraSprints, jira, ctx };
+}
+
+/** PUT the fields; fields Jira rejects (not on the edit screen) are dropped, retried without and reported. */
+async function putFields(client: JiraClient, key: string, fields: Record<string, unknown>): Promise<string[]> {
+  if (!Object.keys(fields).length) return [];
+  try {
+    await client.request('PUT', `/rest/api/2/issue/${key}`, undefined, { fields });
+    return [];
+  } catch (e) {
+    const rejected = e instanceof AtlassianError && e.status === 400 ? e.fieldErrors() : {};
+    const names = Object.keys(rejected).filter((f) => f in fields);
+    if (!names.length) throw e;
+    const rest = Object.fromEntries(Object.entries(fields).filter(([f]) => !names.includes(f)));
+    return [...names.map((f) => `${key}: Jira nie przyjęła pola ${f}: ${rejected[f]}`), ...(await putFields(client, key, rest))];
+  }
 }
 
 const saveKeys = (keys: Record<string, string | number>) => writeFileSync(KEYS_FILE, keysText(keys));
@@ -300,6 +323,10 @@ async function planOrPush(url: string, only: string[], apply: boolean): Promise<
     }
   }
 
+  if (st.ctx.estimates === false) {
+    console.log('! Jira nie pozwala ustawić szacunku czasu (pola „Śledzenie czasu” nie ma na ekranach projektu). Szacunek trafia do opisu.');
+    console.log('  Gdy prowadzący doda to pole do ekranów projektu, kolejny jira:push uzupełni szacunki.\n');
+  }
   for (const spec of selected) {
     let key = st.ctx.keyOf(spec.id);
     let current = key ? st.jira.get(key) : undefined;
@@ -338,7 +365,15 @@ async function planOrPush(url: string, only: string[], apply: boolean): Promise<
     console.log(`~ ${key} ${label}:`);
     for (const c of d.changes) console.log(`    ${c}`);
     if (!apply) continue;
-    if (Object.keys(d.fields).length) await st.client.request('PUT', `/rest/api/2/issue/${key}`, undefined, { fields: d.fields });
+    // Story Points go through the board (like inline editing on the board): the field is not on every edit screen.
+    const { [st.fields.sp]: storyPoints, ...fields } = d.fields;
+    for (const w of await putFields(st.client, key, fields)) {
+      counts.warnings++;
+      console.log(`  ! ${w}`);
+    }
+    if (storyPoints !== undefined) {
+      await st.client.request('PUT', `/rest/agile/1.0/issue/${key}/estimation`, { boardId: String(st.board) }, { value: String(storyPoints) });
+    }
     if (d.move === 'backlog') await st.client.request('POST', '/rest/agile/1.0/backlog/issue', undefined, { issues: [key] });
     else if (d.move) {
       const sprintId = st.ctx.sprintIdOf(d.move.sprint);
@@ -386,7 +421,10 @@ async function report(url: string, sprintFilter: string | undefined): Promise<nu
     const keys = new Set(parents.map((p) => p.key));
     const all = [...parents, ...[...st.jira.values()].filter((j) => j.parent && keys.has(j.parent))];
     const sp = (list: JiraIssue[]) => list.reduce((a, j) => a + (j.sp ?? 0), 0);
-    const h = (list: JiraIssue[], f: 'estimateSeconds' | 'spentSeconds') => fmtHours(Math.round(list.reduce((a, j) => a + (j[f] ?? 0), 0) / 60));
+    // Estimates come from the backlog when Jira has none (time tracking hidden on the screens).
+    const planned = new Map(st.issues.flatMap((i) => (st.ctx.keyOf(i.id) && i.minutes ? [[st.ctx.keyOf(i.id)!, i.minutes * 60] as [string, number]] : [])));
+    const seconds = (j: JiraIssue, f: 'estimateSeconds' | 'spentSeconds') => (f === 'estimateSeconds' ? j.estimateSeconds ?? planned.get(j.key) : j.spentSeconds) ?? 0;
+    const h = (list: JiraIssue[], f: 'estimateSeconds' | 'spentSeconds') => fmtHours(Math.round(list.reduce((a, j) => a + seconds(j, f), 0) / 60));
     console.log(`\n## ${s.id} — ${st.jiraSprints.get(id)?.name} (${st.jiraSprints.get(id)?.state.toLowerCase()})\n`);
     console.log(`SP: ${sp(parents)} zaplanowane, ${sp(parents.filter((p) => p.status === 'Gotowe'))} zrobione. Godziny: ${h(all, 'estimateSeconds')} szacowane, ${h(all, 'spentSeconds')} zalogowane.\n`);
     console.log('| Osoba | Zgłoszenia | Szacunek [h] | Zalogowane [h] |\n|---|---|---|---|');

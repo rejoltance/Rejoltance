@@ -1,4 +1,5 @@
 {
+  "E0": "PT2026GCGS-39",
   "E0-S02": "PT2026GCGS-28",
   "E0-S03": "PT2026GCGS-29",
   "E0-S04": "PT2026GCGS-30",
@@ -37,5 +38,9 @@
   "s2-prototyp-kanon": "PT2026GCGS-8",
   "s2-prototyp-v004": "PT2026GCGS-18",
   "s2-test-jiry": "PT2026GCGS-3",
-  "s3-przebieg": "PT2026GCGS-19"
+  "S3": 3196,
+  "s3-przebieg": "PT2026GCGS-19",
+  "s3-skrypt": "PT2026GCGS-40",
+  "s3-skrypt-T1": "PT2026GCGS-41",
+  "s3-skrypt-T2": "PT2026GCGS-42"
 }
