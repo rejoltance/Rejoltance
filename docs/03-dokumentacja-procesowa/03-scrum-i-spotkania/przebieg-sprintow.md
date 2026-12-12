@@ -1,6 +1,6 @@
 # Przebieg sprintów (wykonanie)
 
-To, co zespół faktycznie zrobił w każdym sprincie. Pierwotny plan sprintów i historyjek jest w [`backlog.toml`](../02-backlog/backlog.toml) i zostaje bez zmian. Niezrobione historyjki przeniesiemy na kolejne sprinty razem z importem do Jiry.
+To, co zespół faktycznie zrobił w każdym sprincie. Od 2026-12-12 [`backlog.toml`](../02-backlog/backlog.toml) opisuje faktyczne sprinty z Jiry. Pierwotny plan sprintów S1–S7 jest w historii gita (commit `651c1db`). Niezrobione historyjki wracają do backlogu i trafiają do kolejnych sprintów na planningu.
 
 ---
 

@@ -85,7 +85,7 @@ Tabela pokazuje, gdzie w naszej strukturze znajduje się każdy typ z sekcji *"T
 | **Product: User** | End-User Documentation (Quick Start, Manual, Troubleshooting, FAQ) | Podręcznik gracza + szablon | [`02-dokumentacja-uzytkownika/01-podrecznik-gracza.md`](../02-dokumentacja-uzytkownika/01-podrecznik-gracza.md) (+ szablon [`05-szablony/szablon-podrecznik-gracza.md`](../05-szablony/szablon-podrecznik-gracza.md)) | `Release` |
 | **Product: User** | System Administrator Documentation (Installation, Config, Security, Backup) | Instrukcja wdrożenia i utrzymania + szablon | [`02-dokumentacja-uzytkownika/02-instrukcja-wdrozenia-i-utrzymania.md`](../02-dokumentacja-uzytkownika/02-instrukcja-wdrozenia-i-utrzymania.md) (+ szablon [`05-szablony/szablon-instrukcja-wdrozenia-admin.md`](../05-szablony/szablon-instrukcja-wdrozenia-admin.md)) | `Release` |
 | **Process** | Agile Product Roadmaps (Strategic, Technology, Release Plan) | Opisane w PRD, stosie technologicznym i backlogu | [`01-prd-wymagania-produktu.md`](../01-dokumentacja-systemowa/01-prd-wymagania-produktu.md) §2, [`06-stos-technologiczny.md`](../01-dokumentacja-systemowa/06-stos-technologiczny.md) §3, [`03-dokumentacja-procesowa/02-backlog/BACKLOG.md`](../03-dokumentacja-procesowa/02-backlog/BACKLOG.md) | `Constitution` / `Plan` |
-| **Process** | Product & Sprint Backlogs | Pełny backlog (TOML + CSV do Jiry) | [`03-dokumentacja-procesowa/02-backlog/`](../03-dokumentacja-procesowa/02-backlog/README.md) | `Tasks` |
+| **Process** | Product & Sprint Backlogs | Pełny backlog (TOML, wysyłany do Jiry skryptem) | [`03-dokumentacja-procesowa/02-backlog/`](../03-dokumentacja-procesowa/02-backlog/README.md) | `Tasks` |
 | **Process** | Standards (Coding, Testing, Git, AI Governance) | Standardy i konstytucja projektu | [`00-przewodnik-i-setup/03-proces-pracy-i-git-scrum.md`](03-proces-pracy-i-git-scrum.md), [`04-system-agentow-ai/`](../04-system-agentow-ai/README.md), `.agents/rules/` | `Constitution` |
 | **Process** | Plans, Estimates, Schedules & Project Charter (DIP) | Dokument Inicjujący Projekt (DIP) | [`03-dokumentacja-procesowa/01-dip-dokument-inicjujacy.md`](../03-dokumentacja-procesowa/01-dip-dokument-inicjujacy.md) | `Constitution` / `Specify` |
 | **Process** | Working Papers (Spikes, Technical Comparisons, Discrepancy Notes) | Analizy techniczne i rejestr rozbieżności | [`03-dokumentacja-procesowa/04-badania-i-analizy/`](../03-dokumentacja-procesowa/04-badania-i-analizy/README.md), [`01-dokumentacja-systemowa/04-rozbieznosci-prototypu.md`](../01-dokumentacja-systemowa/04-rozbieznosci-prototypu.md) | `Plan` |
@@ -127,7 +127,7 @@ RE:JOLTANCE — Strona Główna Przestrzeni (docs/README.md)
 │
 ├── 3. Dokumentacja Procesowa i Zarządzanie Scrum (docs/03-dokumentacja-procesowa/)
 │   ├── 3.1 Dokument Inicjujący Projekt — DIP (01-dip-dokument-inicjujacy.md)
-│   ├── 3.2 Backlog produktu i plan wydań (02-backlog/BACKLOG.md + instrukcja-importu-jira.md)
+│   ├── 3.2 Backlog produktu i plan wydań (02-backlog/BACKLOG.md + instrukcja-jira.md)
 │   ├── 3.3 Ceremonie Scrum i spotkania zespołu (03-scrum-i-spotkania/)
 │   │   └── [W Confluence podstrony dla kolejnych sprintów: Sprint 0, Sprint 1..5 -> Daily, Review, Retro, Raporty QA]
 │   └── 3.4 Badania techniczne i analizy porównawcze (04-badania-i-analizy/)

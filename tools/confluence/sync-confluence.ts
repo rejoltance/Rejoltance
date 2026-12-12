@@ -15,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
+import { AtlassianClient, type Auth } from '../atlassian.ts';
 import { readText, rel, repoPath, ROOT, run, syncOutputs } from '../lib.ts';
 
 const DOCS_DIR = repoPath('docs');
@@ -172,7 +173,7 @@ function resolveTitleAndParent(md: string): { title: string; parent: string | nu
 
   let title = (readText(md).match(/^#\s+(.+)$/m)?.[1].trim() ?? parts.at(-1)!.replace(/\.md$/, '')).replace(/`([^`]+)`/g, '$1');
   if (relDocs === '03-dokumentacja-procesowa/02-backlog/BACKLOG.md') title = '3.2.1 Zestawienie pojemności sprintów i lista zadań (BACKLOG)';
-  else if (relDocs === '03-dokumentacja-procesowa/02-backlog/instrukcja-importu-jira.md') title = '3.2.2 Instrukcja importu plików CSV do Jiry PB';
+  else if (relDocs === '03-dokumentacja-procesowa/02-backlog/instrukcja-jira.md') title = '3.2.2 Instrukcja synchronizacji backlogu z Jirą PB';
 
   if (parts.length === 2) return { title, parent: section, depth: 2 };
   return { title, parent: SUBSECTION_TITLES[`${parts[0]}/${parts[1]}`] ?? section, depth: 3 };
@@ -366,24 +367,9 @@ function exportBundle(selected: string[], allPages: string[]): number {
 
 interface ContentResult { id: string; title: string; version?: { number: number } }
 
-class ConfluenceClient {
-  readonly #base: string;
-  readonly #headers: Record<string, string>;
-
-  constructor(baseUrl: string, auth: { token?: string; user?: string; password?: string }) {
-    this.#base = baseUrl.replace(/\/+$/, '');
-    this.#headers = { Accept: 'application/json', 'Content-Type': 'application/json; charset=utf-8', 'X-Atlassian-Token': 'no-check' };
-    if (auth.token) this.#headers.Authorization = `Bearer ${auth.token}`;
-    else if (auth.user && auth.password) this.#headers.Authorization = `Basic ${Buffer.from(`${auth.user}:${auth.password}`).toString('base64')}`;
-    else throw new Error('No credentials: set CONFLUENCE_PERSONAL_TOKEN (e.g. in .env) or CONFLUENCE_USER and CONFLUENCE_PASSWORD.');
-  }
-
-  async request<T>(method: string, path: string, params?: Record<string, string>, payload?: unknown): Promise<T> {
-    const url = `${this.#base}${path}${params ? `?${new URLSearchParams(params)}` : ''}`;
-    const response = await fetch(url, { method, headers: this.#headers, body: payload === undefined ? undefined : JSON.stringify(payload), signal: AbortSignal.timeout(30_000) });
-    const text = await response.text();
-    if (!response.ok) throw new Error(`HTTP ${response.status} on ${method} ${url}: ${text.slice(0, 400)}`);
-    return (text ? JSON.parse(text) : {}) as T;
+class ConfluenceClient extends AtlassianClient {
+  constructor(baseUrl: string, auth: Auth) {
+    super(baseUrl, auth, 'No credentials: set CONFLUENCE_PERSONAL_TOKEN (e.g. in .env) or CONFLUENCE_USER and CONFLUENCE_PASSWORD.');
   }
 
   async resolveSpace(spaceKey: string | undefined): Promise<{ key: string; name: string; homepageId: string }> {

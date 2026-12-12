@@ -65,6 +65,7 @@ Używamy uproszczonego **GitFlow dopasowanego do sprintów Scrum**:
 ### Co sprawdza automatycznie CI (`pr-conventions.yml`)
 
 - **Nazwa gałęzi** musi pasować do wyrażenia: `^(feature|fix|docs|chore|spike)/REJ-[0-9]+-[a-z0-9-]+$`
+- **Klucz `REJ` a Jira:** projekt w Jirze ma klucz `PT2026GCGS`, a numer jest wspólny — `REJ-20` w gałęzi i commicie oznacza zgłoszenie `PT2026GCGS-20`.
 - **Tytuł PR i wiadomości commitów** zaczynają się od klucza zadania z Jiry i dwukropka. Dalej jest opis po angielsku w trybie rozkazującym, np.:
   - `REJ-45: add turn order selection after mulligan`
   - `REJ-12: update SAD deployment diagram`

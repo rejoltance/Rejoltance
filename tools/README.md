@@ -1,6 +1,6 @@
 # `tools/` — skrypty repozytorium
 
-Wszystkie skrypty są w TypeScript i uruchamia je bezpośrednio Node.js 24 (bez kompilacji). Wywołujesz je przez `npm run …` z katalogu głównego. Polecenia `dev`, `start` i `docs:publish` same wczytują plik `.env`.
+Wszystkie skrypty są w TypeScript i uruchamia je bezpośrednio Node.js 24 (bez kompilacji). Wywołujesz je przez `npm run …` z katalogu głównego. Polecenia `dev`, `start`, `docs:publish` i `jira:*` (poza `jira:check`) same wczytują plik `.env`.
 
 | Polecenie | Skrypt | Co robi |
 |---|---|---|
@@ -9,7 +9,8 @@ Wszystkie skrypty są w TypeScript i uruchamia je bezpośrednio Node.js 24 (bez 
 | `npm run dev` | `dev.ts` | Serwer gry i klient Vite razem; Ctrl+C zatrzymuje oba. |
 | `npm run agents` / `agents:check` | `agents/sync-agents.ts` | Walidacja `.agents/` i generowanie adapterów Claude Code oraz komend Antigravity. |
 | `npm run cards` / `cards:check` | `content/extract-cards.ts` | Karty i talie z `prototype/game/cards.js` i `decks.js` do `packages/content/data/*.json`. |
-| `npm run backlog` / `backlog:check` | `backlog/gen-jira-csv.ts` | Walidacja `backlog.toml` i jego spójności z indeksem R-nn; generuje `BACKLOG.md` i pliki CSV do Jiry. |
+| `npm run backlog` / `backlog:check` | `backlog/backlog.ts` (model: `backlog/model.ts`) | Walidacja `backlog.toml` i jego spójności z indeksem R-nn; generuje `BACKLOG.md`. |
+| `npm run jira:check` / `jira:pull` / `jira:plan` / `jira:push` / `jira:report` / `jira:worklog` | `jira/sync-jira.ts` | Synchronizacja backlogu z Jirą PB przez REST API (token `JIRA_PERSONAL_TOKEN` z `.env`). Instrukcja: `docs/03-dokumentacja-procesowa/02-backlog/instrukcja-jira.md`. |
 | `npm run docs:check` | `confluence/sync-confluence.ts` | Struktura `docs/` 1:1 z Confluence, wymagane dokumenty, linki wewnętrzne. |
 | `npm run docs:export` | `confluence/sync-confluence.ts` | Paczka `.artifacts/confluence-export/` (Markdown + XHTML + `manifest.json`). Nagłówek pliku nie zawiera hasha commita, więc zmieniają się tylko strony o zmienionej treści. |
 | `npm run docs:publish -- …` | `confluence/sync-confluence.ts` | Publikacja przez REST API. Token z `CONFLUENCE_PERSONAL_TOKEN` w `.env`. |

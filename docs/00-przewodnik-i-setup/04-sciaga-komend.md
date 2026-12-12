@@ -43,7 +43,8 @@ Każdy generator ma dwa tryby: `npm run <nazwa>` zapisuje pliki, a `npm run <naz
 |---|---|---|
 | Adaptery agentów z `.agents/` (Claude Code, Antigravity) | `npm run agents` | `npm run agents:check` |
 | Karty i talie z prototypu JS do `packages/content/data` | `npm run cards` | `npm run cards:check` |
-| Pliki CSV do Jiry i `BACKLOG.md` z `backlog.toml` | `npm run backlog` | `npm run backlog:check` |
+| `BACKLOG.md` z `backlog.toml` | `npm run backlog` | `npm run backlog:check` |
+| Wysyłka backlogu do Jiry (token z `.env`) | `npm run jira:push` | `npm run jira:plan` (podgląd), `npm run jira:check` |
 | Paczka stron do Confluence (`.artifacts/confluence-export`) | `npm run docs:export` | `npm run docs:check` |
 | Publikacja w Confluence (token z `.env`) | `npm run docs:publish -- --changed-since develop --only-existing` | `npm run docs:publish -- --dry-run …` |
 

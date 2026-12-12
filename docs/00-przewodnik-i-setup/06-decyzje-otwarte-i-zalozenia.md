@@ -47,7 +47,7 @@ Przyjęliśmy te założenia przy projektowaniu architektury i planowaniu backlo
 
 | Kod | Założenie | Jak sprawdzamy | Plan awaryjny (gdy założenie okaże się błędne) |
 |---|---|---|---|
-| **Z-10** | Przy imporcie CSV do Jira Server/DC pole `Original Estimate` przyjmuje wartości w sekundach (np. `14400` = 4h). | Próbny import plików z katalogu `02-backlog/test-import/`. | Zmieniamy parametr `estimate_format = "jira"` w `backlog.toml` i generujemy pliki CSV od nowa. |
+| **Z-10** | ~~Przy imporcie CSV do Jira Server/DC pole `Original Estimate` przyjmuje wartości w sekundach.~~ Nieaktualne od 2026-12-12: zamiast importu CSV backlog wysyła REST API (`npm run jira:push`). | — | — |
 | **Z-11** | Uczelniane Jira i Confluence PB pozwalają tworzyć *Personal Access Tokens (PAT)*. Potrzebujemy ich do integracji MCP (Model Context Protocol) i skryptu `sync_confluence.py`. | Pierwsza osoba konfiguruje dostęp według `01-architektura-i-konfiguracja-agentow.md`. | Używamy lokalnego eksportu (`.artifacts/confluence-export/`) i wklejamy strony Markdown w edytorze Confluence. |
 | **Z-12** | *Smart App Control* w Windows 11 blokował lokalnie zbudowane biblioteki .NET. Po przejściu na Node.js (ADR-0015) problem nie dotyczy projektu. | Nieaktualne od 2026-11-21. | — |
 

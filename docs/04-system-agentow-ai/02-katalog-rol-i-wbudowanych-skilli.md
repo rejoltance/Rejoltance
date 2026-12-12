@@ -25,7 +25,7 @@ Każdy inny rodzaj pracy (specyfikacja, silnik, karty, serwer, klient, dokumenta
 | **`rj-add-card`** | `Implement` | Zmiana kart: dociągnięcie prototypu, regeneracja katalogu, sprawdzenie słownika DSL. |
 | **`rj-oracle-diff`** | `Implement` / `Verify` | Porównuje rozstrzygnięcie reguły w silniku z prototypem `prototype/game/engine.js` (ADR-0013). |
 | **`rj-pr-ready`** | `Verify` | Lista kontrolna przed otwarciem PR: build, testy, specyfikacje, walidatory, szkic opisu. |
-| **`rj-backlog-to-jira`** | `Tasks` | Zmiany w `backlog.toml`, limit podzadań `≤ 4 h` (EU4), generowanie `BACKLOG.md` i plików CSV do Jiry. |
+| **`rj-backlog-to-jira`** | `Tasks` | Planowanie w `backlog.toml` (historyjki, zadania, podzadania `≤ 4 h` — EU4, zadania zespołowe, osoby, sprinty), `BACKLOG.md` i podgląd zmian w Jirze (`npm run jira:plan`). |
 | **`rj-sync-confluence`** | `Release` | Walidacja drzewa `docs/` i eksport stron do Confluence PB. |
 
 Raporty z Daily Scrum i Sprint Review piszemy według szablonów w [`03-scrum-i-spotkania`](../03-dokumentacja-procesowa/03-scrum-i-spotkania/README.md). Osobne skille do nich wrócą, gdy będzie działać Jira.
