@@ -258,6 +258,23 @@ async function putFields(client: JiraClient, key: string, fields: Record<string,
   }
 }
 
+/**
+ * Story Points through the board. The endpoint parses the value in the user's Jira language, so "0.5" fails for
+ * Polish ("0,5"): try the plain number first, then with a decimal comma.
+ */
+async function setEstimation(client: JiraClient, key: string, board: number, points: number): Promise<void> {
+  const path = `/rest/agile/1.0/issue/${key}/estimation`;
+  const variants = [...new Set([String(points), String(points).replace('.', ',')])];
+  for (const [n, value] of variants.entries()) {
+    try {
+      await client.request('PUT', path, { boardId: String(board) }, { value });
+      return;
+    } catch (e) {
+      if (!(e instanceof AtlassianError && e.status === 400) || n === variants.length - 1) throw e;
+    }
+  }
+}
+
 const saveKeys = (keys: Record<string, string | number>) => writeFileSync(KEYS_FILE, keysText(keys));
 
 const dateTime = (date: string, time: string) => `${date}T${time}:00.000+01:00`;
@@ -371,9 +388,7 @@ async function planOrPush(url: string, only: string[], apply: boolean): Promise<
       counts.warnings++;
       console.log(`  ! ${w}`);
     }
-    if (storyPoints !== undefined) {
-      await st.client.request('PUT', `/rest/agile/1.0/issue/${key}/estimation`, { boardId: String(st.board) }, { value: String(storyPoints) });
-    }
+    if (storyPoints !== undefined) await setEstimation(st.client, key, st.board, Number(storyPoints));
     if (d.move === 'backlog') await st.client.request('POST', '/rest/agile/1.0/backlog/issue', undefined, { issues: [key] });
     else if (d.move) {
       const sprintId = st.ctx.sprintIdOf(d.move.sprint);
