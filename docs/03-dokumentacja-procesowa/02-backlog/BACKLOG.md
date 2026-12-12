@@ -23,7 +23,7 @@ Godziny to szacunki (przydział czasu) razem z podzadaniami.
 | S0 | Sprint 0 - Fundamenty projektu | 2026-10-27 – 2026-11-02 | Zespół ma wspólne repozytorium, zasady pracy i decyzje technologiczne. Powstaje też struktura dokumentacji SDD w Confluence | 15 | 17 | 70,33 |
 | S1 | Sprint 1 - Rozbudowa prototypu | 2026-11-03 – 2026-11-16 | Rozbudować przeglądarkowy prototyp gry do pełniejszych zasad, tak żeby mógł się stać kanonem reguł dla projektu. | 9 | 33 | 61,5 |
 | S2 | Sprint 2 - Prototyp jako kanon | 2026-11-17 – 2026-11-30 | Oprzeć repozytorium na nowym prototypie jako źródle zasad i przenieść całość na Node.js + TypeScript. Do tego pierwsza działająca funkcja gry: wybór kolejności i start rundy. | 16 | 17,5 | 40,75 |
-| S3 | Sprint 3 - Jira | 2026-12-12 – 2026-12-14 | Jira pokazuje faktyczną pracę zespołu: godziny ze spotkań i z Discorda są przeniesione, cały backlog jest w Jirze z punktami, a skrypt synchronizuje Jirę z repozytorium. | 5 | 7 | 11 |
+| S3 | Sprint 3 - Jira | 2026-12-12 – 2026-12-14 | Jira pokazuje faktyczną pracę zespołu: godziny ze spotkań i z Discorda są przeniesione, cały backlog jest w Jirze z punktami, a skrypt synchronizuje Jirę z repozytorium. | 5 | 7 | 4,5 |
 
 **Do zrobienia — semestr 1 (fale W0–W1):** 38 historyjek, 132 SP, 275 h.
 
@@ -63,11 +63,11 @@ Godziny to szacunki (przydział czasu) razem z podzadaniami.
 | s2-test-jiry | Błąd w programie | Test Jiry | S2 | cały zespół | Gotowe | 0,5 | 1 |
 | s2-blad-sprinty | Błąd w programie | Nie można robić sprintów | S2 | Paweł | Gotowe | 0,5 | 0,5 |
 | s2-mail | Zadanie | Napisanie maila | S2 | Gabriel | Gotowe | 0,5 | 0,25 |
-| s3-przebieg | Zadanie | Przebieg sprintów 0–2 w dokumentacji | S3 | Gabriel | Gotowe | 0,5 | 1 |
-| s3-plan | Zadanie | Plan synchronizacji Jiry z repozytorium | S3 | Gabriel | Gotowe | 2 | 3 |
-| s3-skrypt | Zadanie | Model backlogu i skrypt sync-jira | S3 | Gabriel | — | 3 | 4 |
-| s3-historia | Zadanie | Przeniesienie godzin S0–S2 i zamknięcie sprintów | S3 | Gabriel | — | 1 | 2 |
-| s3-dokumentacja | Zadanie | Instrukcja Jiry, skill agenta i PR | S3 | Gabriel | — | 0,5 | 1 |
+| s3-przebieg | Zadanie | Przebieg sprintów 0–2 w dokumentacji | S3 | Gabriel | Gotowe | 0,5 | 0,5 |
+| s3-plan | Zadanie | Plan synchronizacji Jiry z repozytorium | S3 | Gabriel | Gotowe | 2 | 1 |
+| s3-skrypt | Zadanie | Model backlogu i skrypt sync-jira | S3 | Gabriel | Gotowe | 3 | 1,5 |
+| s3-historia | Zadanie | Przeniesienie godzin S0–S2 i zamknięcie sprintów | S3 | Gabriel | Gotowe | 1 | 1 |
+| s3-dokumentacja | Zadanie | Instrukcja Jiry, skill agenta i PR | S3 | Gabriel | Gotowe | 0,5 | 0,5 |
 
 ## E0 Fundamenty i proces
 
