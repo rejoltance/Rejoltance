@@ -59,7 +59,7 @@ Pola pracy (historyjka albo `item`):
 | Pole | Znaczenie | Przykład |
 |---|---|---|
 | `sprint` | Sprint w Jirze. Bez tego pola pozycja leży w backlogu. | `sprint = "S3"` |
-| `status` | `Do zrobienia`, `W toku` albo `Gotowe`. Puste pole nie zmienia statusu w Jirze. | `status = "Gotowe"` |
+| `status` | `Do zrobienia`, `W toku` albo `Gotowe`. Wpisuj tylko przy nadrabianiu historii: na co dzień karty przesuwacie w Jirze, a status z backlogu `jira:push` by nadpisał. Puste pole nie zmienia statusu w Jirze. | `status = "Gotowe"` |
 | `sp` | Story Points: ½, 1, 2, 3, 5, 8 albo 13. | `sp = 3` |
 | `who` | Osoba odpowiedzialna (`id` z `[[member]]`). | `who = "adrian"` |
 | `h` / `estimate_h` | Szacunek czasu dla `item` / historyjki. | `h = 1.5` albo `h = "2h 20m"` |

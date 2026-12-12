@@ -10,6 +10,7 @@
 #   [[item]]     zadania i błędy spoza historyjek: faktyczna praca, spotkania, porządki
 #
 # Pola pracy (historyjka i item): sprint, status ("Do zrobienia" | "W toku" | "Gotowe"), sp, who (id osoby), date.
+# status wpisuj tylko przy nadrabianiu historii: na co dzień karty przesuwacie w Jirze, a status z backlogu push by nadpisał.
 # Czas: h (item) albo estimate_h (historyjka), np. 1.5 albo "2h 20m". Zamiast tego podzadania:
 #   [[...task]] title, h (maks. 4 h), who          -> podział zadania na mniejsze części
 #   team = ["gabriel", ...] albo "all" + h_each / h_total (+ h_by = { pawel = 2 })
@@ -1439,7 +1440,6 @@ epic = "E0"
 sprint = "S3"
 sp = 3
 who = "gabriel"
-status = "W toku"
 desc = "Backlog w repo opisuje zadania, osoby, godziny i sprinty. Skrypt wysyła je do Jiry i pokazuje raport sprintu."
 [[item.task]]
 title = "Model backlogu i plik kluczy"
@@ -1458,7 +1458,6 @@ sprint = "S3"
 sp = 1
 who = "gabriel"
 h = 2
-status = "W toku"
 desc = "Godziny ze spotkań i z Discorda wpisane do Jiry. Sprinty 0–2 wystartowane i zamknięte z właściwymi datami."
 
 [[item]]
@@ -1469,5 +1468,4 @@ sprint = "S3"
 sp = 0.5
 who = "gabriel"
 h = 1
-status = "W toku"
 desc = "Instrukcja pracy z Jirą, nowy opis skilla rj-backlog-to-jira i Pull Request z całą zmianą."

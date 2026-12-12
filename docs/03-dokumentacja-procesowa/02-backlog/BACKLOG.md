@@ -65,9 +65,9 @@ Godziny to szacunki (przydział czasu) razem z podzadaniami.
 | s2-mail | Zadanie | Napisanie maila | S2 | Gabriel | Gotowe | 0,5 | 0,25 |
 | s3-przebieg | Zadanie | Przebieg sprintów 0–2 w dokumentacji | S3 | Gabriel | Gotowe | 0,5 | 1 |
 | s3-plan | Zadanie | Plan synchronizacji Jiry z repozytorium | S3 | Gabriel | Gotowe | 2 | 3 |
-| s3-skrypt | Zadanie | Model backlogu i skrypt sync-jira | S3 | Gabriel | W toku | 3 | 4 |
-| s3-historia | Zadanie | Przeniesienie godzin S0–S2 i zamknięcie sprintów | S3 | Gabriel | W toku | 1 | 2 |
-| s3-dokumentacja | Zadanie | Instrukcja Jiry, skill agenta i PR | S3 | Gabriel | W toku | 0,5 | 1 |
+| s3-skrypt | Zadanie | Model backlogu i skrypt sync-jira | S3 | Gabriel | — | 3 | 4 |
+| s3-historia | Zadanie | Przeniesienie godzin S0–S2 i zamknięcie sprintów | S3 | Gabriel | — | 1 | 2 |
+| s3-dokumentacja | Zadanie | Instrukcja Jiry, skill agenta i PR | S3 | Gabriel | — | 0,5 | 1 |
 
 ## E0 Fundamenty i proces
 
