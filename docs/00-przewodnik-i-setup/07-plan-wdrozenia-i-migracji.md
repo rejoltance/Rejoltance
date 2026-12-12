@@ -79,7 +79,7 @@ Skróty: PRD (Product Requirements Document) to wymagania produktu. SAD (Softwar
 | `docs/01-dip/README.md` | `docs/03-dokumentacja-procesowa/README.md` | **Podmiana:** wspólny indeks dokumentacji procesowej. |
 | `docs/01-dip/DIP.md` | `docs/03-dokumentacja-procesowa/01-dip-dokument-inicjujacy.md` | **Przeniesienie (`git mv`) i poprawa linków:** Dokument Inicjujący Projekt (wymóg zaliczenia Semestru 1). |
 | `docs/05-backlog/*` (`backlog.toml`, `BACKLOG.md`, `jira-*.csv`, `test-import/`) | `docs/03-dokumentacja-procesowa/02-backlog/*` | **Przeniesienie (`git mv`) i aktualizacja:** wszystkie pliki backlogu i eksportu CSV w jednym podkatalogu. |
-| `docs/00-start/jira-import.md` | `docs/03-dokumentacja-procesowa/02-backlog/instrukcja-importu-jira.md` | **Przeniesienie i przepisanie:** instrukcja dwuetapowego importu CSV do Jiry PB leży teraz obok plików CSV. |
+| `docs/00-start/jira-import.md` | `docs/03-dokumentacja-procesowa/02-backlog/instrukcja-jira.md` | **Przeniesienie i przepisanie:** instrukcja dwuetapowego importu CSV do Jiry PB leży teraz obok plików CSV. |
 | `docs/06-scrum/*` + `docs/07-meetings/*` | `docs/03-dokumentacja-procesowa/03-scrum-i-spotkania/*` | **Połączenie i uporządkowanie:** agenda spotkania startowego i szablony raportów *Daily Scrum* oraz *Sprint Review & Retro* w jednym miejscu. |
 | `docs/08-research/*` | `docs/03-dokumentacja-procesowa/04-badania-i-analizy/*` | **Przeniesienie (`git mv`) i aktualizacja:** raport z analizy zastanego kodu (Faza 0) i porównanie narzędzi SDD (Faza 1). |
 
@@ -216,7 +216,7 @@ Po tym lokalne narzędzia IDE (Claude Code, GitHub Copilot w VS Code / Riderze, 
 
 ### Krok 4: Import Product Backlogu do Jiry PB
 
-1. Zaloguj się do uczelnianej **Jiry PB**. Postępuj według instrukcji [`docs/03-dokumentacja-procesowa/02-backlog/instrukcja-importu-jira.md`](../03-dokumentacja-procesowa/02-backlog/instrukcja-importu-jira.md):
-   - **Etap 1:** zaimportuj `docs/03-dokumentacja-procesowa/02-backlog/jira-01-epics.csv` (7 epików `E0–E6`).
-   - **Etap 2:** zaimportuj `docs/03-dokumentacja-procesowa/02-backlog/jira-02-issues.csv` (56 historyjek i 58 podzadań ≤ 4 h).
+1. Zaloguj się do uczelnianej **Jiry PB** i wpisz token do `.env`. Postępuj według instrukcji [`docs/03-dokumentacja-procesowa/02-backlog/instrukcja-jira.md`](../03-dokumentacja-procesowa/02-backlog/instrukcja-jira.md):
+   - `npm run jira:plan` — podgląd, co powstanie w Jirze;
+   - `npm run jira:push` — wysyłka epików, historyjek, zadań i podzadań (od 2026-12-12 zamiast importu CSV).
 2. Przypisz właścicieli epików `E1–E6` ustalonych na spotkaniu startowym.

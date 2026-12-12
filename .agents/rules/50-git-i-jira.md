@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Gałęzie Git (main, develop, typ/REJ-123-opis), zasady commitów i PR oraz synchronizacja backlogu (backlog.toml -> CSV do Jiry)."
+description: "Gałęzie Git (main, develop, typ/REJ-123-opis), zasady commitów i PR oraz synchronizacja backlogu (backlog.toml -> Jira przez npm run jira:push)."
 ---
 
 # 50. Proces Git, Jira i organizacja pracy w Scrumie
@@ -30,6 +30,9 @@ Dozwolone typy: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Przyk�
 ## 3. Zasady pracy z Jirą PB i plikiem `backlog.toml`
 
 - **Jedno źródło prawdy dla backlogu w repozytorium:** [`docs/03-dokumentacja-procesowa/02-backlog/backlog.toml`](../../docs/03-dokumentacja-procesowa/02-backlog/backlog.toml).
-- Po każdej edycji `backlog.toml` lub kolumny *Story* w [`03-indeks-regul-r-nn.md`](../../docs/01-dokumentacja-systemowa/03-indeks-regul-r-nn.md) uruchom generator:
-  `npm run backlog` (nie edytuj ręcznie wygenerowanych plików `BACKLOG.md` ani `jira-*.csv`).
+- Po każdej edycji `backlog.toml` lub kolumny *Story* w [`03-indeks-regul-r-nn.md`](../../docs/01-dokumentacja-systemowa/03-indeks-regul-r-nn.md) uruchom
+  `npm run backlog` i `npm run jira:check` (nie edytuj ręcznie plików `BACKLOG.md` ani `jira-keys.json`).
+- Do Jiry zmiany wysyła Product Owner: `npm run jira:plan` (podgląd), potem `npm run jira:push`. Agent przygotowuje zmiany w
+  `backlog.toml`, ale nie wysyła ich sam. Instrukcja: [`instrukcja-jira.md`](../../docs/03-dokumentacja-procesowa/02-backlog/instrukcja-jira.md).
+- **Klucze:** w gicie `REJ-<numer>`, w Jirze projekt `PT2026GCGS`. Numer jest wspólny: `REJ-20` = `PT2026GCGS-20`.
 - **Wymóg uczelniany EU4:** każde zadanie realizowane w sprincie musi mieć przypisanego wykonawcę, szacunek czasu (`Original Estimate ≤ 4 h` dla podzadań technicznych) oraz regularnie rejestrowany czas pracy (*Log Work*).

@@ -1,72 +1,116 @@
 # Backlog Rejoltance — JEDYNE źródło prawdy dla Jiry.
-# Edytuj tutaj, potem: npm run backlog   (walidacja: npm run backlog:check)
-# Format: TOML (czyta go tools/backlog/gen-jira-csv.ts). Instrukcja: docs/03-dokumentacja-procesowa/02-backlog/README.md
+# Edytuj tutaj, potem: npm run backlog (walidacja i BACKLOG.md) oraz npm run jira:plan (podgląd zmian w Jirze).
+# Wysyłka do Jiry: npm run jira:push (uruchamia Product Owner). Instrukcja: docs/03-dokumentacja-procesowa/02-backlog/instrukcja-jira.md
 #
-# Fale (linia cięcia): W0 fundament · W1 MVP gry (semestr 1) · W2 pełna gra (semestr 2) · W3 dodatki (jeśli starczy czasu)
-# Story bez [[...task]] ma pole estimate_h (szacunek do refinementu); taski max 4 h.
-# Po imporcie wpisz klucz Jira w polu jira = "REJ-123", żeby kolejny import nie zdublował zgłoszeń.
+# Co tu jest:
+#   [[member]]   zespół i loginy w Jirze
+#   [[sprint]]   sprinty tak, jak są w Jirze (nazwa, daty, cel)
+#   [[template]] szablony powtarzalnych zadań (np. spotkanie, ceremonie sprintu) — użycie: use = "spotkanie"
+#   [[epic]]     epiki z historyjkami ([[epic.story]]) i ich podzadaniami ([[epic.story.task]], maks. 4 h)
+#   [[item]]     zadania i błędy spoza historyjek: faktyczna praca, spotkania, porządki
+#
+# Pola pracy (historyjka i item): sprint, status ("Do zrobienia" | "W toku" | "Gotowe"), sp, who (id osoby), date.
+# status wpisuj tylko przy nadrabianiu historii: na co dzień karty przesuwacie w Jirze, a status z backlogu push by nadpisał.
+# Czas: h (item) albo estimate_h (historyjka), np. 1.5 albo "2h 20m". Zamiast tego podzadania:
+#   [[...task]] title, h (maks. 4 h), who          -> podział zadania na mniejsze części
+#   team = ["gabriel", ...] albo "all" + h_each / h_total (+ h_by = { pawel = 2 })
+#                                                   -> zadanie zespołowe: każdy dostaje podzadanie ze swoim czasem
+# Historyjka bez sprintu leży w backlogu. Klucze Jiry zapisuje npm run jira:push w jira-keys.json (nie edytuj ręcznie).
+# Pierwotny plan sprintów S1–S7 (przed Jirą) jest w historii gita: commit 651c1db, ten plik.
 
 [meta]
-project_key = "REJ"
+project_key = "REJ"           # klucz w gałęziach i commitach: REJ-20 = PT2026GCGS-20 w Jirze (ten sam numer)
+jira_project = "PT2026GCGS"
+jira_board = 510
 team_size = 6
 hours_per_person_week = 5
-buffer = 0.10
-estimate_format = "seconds"   # seconds | jira ("4h") — ustal po testowym imporcie (docs/03-dokumentacja-procesowa/02-backlog/test-import)
+
+[[member]]
+id = "gabriel"
+name = "Gabriel Ostaszewski"
+jira = "wi91962"
+role = "Product Owner"
+
+[[member]]
+id = "maciej"
+name = "Maciej Cyuńczyk"
+jira = "wi91847"
+
+[[member]]
+id = "adrian"
+name = "Adrian Kozłowski"
+jira = "wi91865"
+role = "autor prototypu (PanCoto)"
+
+[[member]]
+id = "pawel"
+name = "Paweł Trochimczyk"
+jira = "wi91903"
+
+[[member]]
+id = "tomasz"
+name = "Tomasz Golonko"
+jira = "wi91921"
+
+[[member]]
+id = "dawid"
+name = "Dawid Janczyło"
+jira = "wi91970"
 
 [[sprint]]
 id = "S0"
+name = "Sprint 0 - Fundamenty projektu"
 start = "2026-10-27"
 end = "2026-11-02"
-weeks = 1
-goal = "Zespół pracuje w jednym repo i Jirze; DIP gotowy; spór o reguły rozstrzygnięty."
+goal = "Zespół ma wspólne repozytorium, zasady pracy i decyzje technologiczne. Powstaje też struktura dokumentacji SDD w Confluence"
 
 [[sprint]]
 id = "S1"
+name = "Sprint 1 - Rozbudowa prototypu"
 start = "2026-11-03"
 end = "2026-11-16"
-weeks = 2
-goal = "Dwie przeglądarki wchodzą do jednego pokoju i rozgrywają mulligan, wybór kolejności i start rundy."
+goal = "Rozbudować przeglądarkowy prototyp gry do pełniejszych zasad, tak żeby mógł się stać kanonem reguł dla projektu."
 
 [[sprint]]
 id = "S2"
+name = "Sprint 2 - Prototyp jako kanon"
 start = "2026-11-17"
 end = "2026-11-30"
-weeks = 2
-goal = "Gracze zagrywają jednostki w krokach rundy, serwer odrzuca nielegalne ruchy."
+goal = "Oprzeć repozytorium na nowym prototypie jako źródle zasad i przenieść całość na Node.js + TypeScript. Do tego pierwsza działająca funkcja gry: wybór kolejności i start rundy."
 
 [[sprint]]
 id = "S3"
-start = "2026-12-01"
+name = "Sprint 3 - Jira"
+start = "2026-12-12"
 end = "2026-12-14"
-weeks = 2
-goal = "Walka 4 linii rozstrzyga się do końca meczu; można zagrać z prostym botem."
+goal = "Jira pokazuje faktyczną pracę zespołu: godziny ze spotkań i z Discorda są przeniesione, cały backlog jest w Jirze z punktami, a skrypt synchronizuje Jirę z repozytorium."
 
-[[sprint]]
-id = "S4"
-start = "2026-12-15"
-end = "2027-01-11"
-weeks = 2           # 4 tygodnie kalendarzowe, ale przerwa świąteczna — liczymy 2 tygodnie pracy
-goal = "Słowa kluczowe walki działają; lobby z pokojami; baza PostgreSQL."
+# Szablony: pola szablonu dostaje każdy item z use = "<id>" (pola itemu wygrywają).
+[[template]]
+id = "spotkanie"
+type = "Zadanie"
+epic = "E0"
+labels = ["spotkanie"]
+desc = "Spotkanie zespołu na Discordzie. Każdy obecny ma podzadanie z czasem, który spędził na spotkaniu."
 
-[[sprint]]
-id = "S5"
-start = "2027-01-12"
-end = "2027-01-25"
-weeks = 2
-goal = "Grywalne MVP z 12 kartami online i z botem, wdrożone pod publicznym adresem."
-
-# Semestr 2 — sprinty bez dat (planowane po semestrze 1). Story tutaj leżą poniżej linii cięcia semestru 1.
-[[sprint]]
-id = "S6"
-weeks = 2
-semester = 2
-goal = "Semestr 2 — pierwszy sprint (pełna pula kart, mocniejszy bot, replay)."
-
-[[sprint]]
-id = "S7"
-weeks = 2
-semester = 2
-goal = "Semestr 2 — dodatki (obserwator, ranking, balans)."
+[[template]]
+id = "ceremonie-sprintu"
+type = "Zadanie"
+epic = "E0"
+labels = ["scrum"]
+desc = "Ceremonie Scrum jednego sprintu: planowanie, notatki z daily, przegląd z graczami testowymi i retrospektywa."
+[[template.task]]
+title = "Sprint Planning i cel sprintu"
+h = 1
+[[template.task]]
+title = "Notatki z daily"
+h = 1
+[[template.task]]
+title = "Sprint Review z graczami testowymi i protokół"
+h = 1
+[[template.task]]
+title = "Retrospektywa z tabelą: szacunek a faktyczny czas"
+h = 1
 
 # =====================================================================================
 [[epic]]
@@ -88,7 +132,6 @@ acceptance = [
   "GIVEN backlog zaimportowany do Jiry WHEN otwieram tablicę THEN widzę epiki E0–E6 ze story i szacunkami",
 ]
 sp = 3
-sprint = "S0"
 wave = "W0"
 [[epic.story.task]]
 title = "Każdy członek uruchamia środowisko i zgłasza problemy (doctor.ps1)"
@@ -181,6 +224,7 @@ h = 2
 [[epic.story]]
 id = "E0-S11"
 title = "Ceremonie Scrum — Sprint 1"
+push = false   # sprint minął; ceremonie nie odbyły się w tej formie — poza Jirą
 as_a = "Product Owner Sprintu 1"
 i_want = "przeprowadzić planning, daily, review i retro"
 so_that = "sprint był ocenialny (EU3–EU5) i miał wykres spalania"
@@ -188,7 +232,6 @@ acceptance = [
   "GIVEN koniec sprintu WHEN PO zamyka sprint THEN w Confluence są: plan, notatki z daily, protokół review z użytkownikiem, retro z tabelą estymata vs czas i zrzut Burndown",
 ]
 sp = 2
-sprint = "S1"
 wave = "W0"
 [[epic.story.task]]
 title = "Sprint Planning + cel sprintu"
@@ -206,12 +249,12 @@ h = 1
 [[epic.story]]
 id = "E0-S12"
 title = "Ceremonie Scrum — Sprint 2"
+push = false   # sprint minął; ceremonie nie odbyły się w tej formie — poza Jirą
 as_a = "Product Owner Sprintu 2"
 i_want = "przeprowadzić planning, daily, review i retro"
 so_that = "sprint był ocenialny (EU3–EU5)"
 acceptance = ["GIVEN koniec sprintu WHEN PO zamyka sprint THEN dokumentacja ceremonii i Burndown są w Confluence"]
 sp = 2
-sprint = "S2"
 wave = "W0"
 estimate_h = 4
 
@@ -223,7 +266,6 @@ i_want = "przeprowadzić planning, daily, review i retro"
 so_that = "sprint był ocenialny (EU3–EU5)"
 acceptance = ["GIVEN koniec sprintu WHEN PO zamyka sprint THEN dokumentacja ceremonii i Burndown są w Confluence"]
 sp = 2
-sprint = "S3"
 wave = "W0"
 estimate_h = 4
 
@@ -235,7 +277,6 @@ i_want = "przeprowadzić planning, daily, review i retro"
 so_that = "sprint był ocenialny (EU3–EU5)"
 acceptance = ["GIVEN koniec sprintu WHEN PO zamyka sprint THEN dokumentacja ceremonii i Burndown są w Confluence"]
 sp = 2
-sprint = "S4"
 wave = "W0"
 estimate_h = 4
 
@@ -247,7 +288,6 @@ i_want = "przeprowadzić ceremonie i podsumować semestr"
 so_that = "sprint był ocenialny, a zespół miał plan na semestr 2"
 acceptance = ["GIVEN koniec semestru WHEN PO zamyka sprint THEN jest raport semestru z metrykami velocity i planem semestru 2"]
 sp = 3
-sprint = "S5"
 wave = "W0"
 estimate_h = 5
 
@@ -271,18 +311,12 @@ acceptance = [
   "GIVEN koniec rundy 1 WHEN zaczyna się runda 2 THEN rozpoczyna drugi gracz, obaj mają 2/2 Blood i dobrali po karcie",
 ]
 sp = 3
-sprint = "S1"
+sprint = "S2"
+status = "Gotowe"
+who = "gabriel"
 wave = "W1"
 rules = ["R-04", "R-10", "R-11"]
-[[epic.story.task]]
-title = "ChooseOrderIntent + PendingInteraction 'chooseOrder' + losowanie z SeededRng"
-h = 3
-[[epic.story.task]]
-title = "StartRound: numer rundy, Blood, dobranie od rundy 2, naprzemienny rozpoczynający"
-h = 3
-[[epic.story.task]]
-title = "Testy R04_*, R10_*, R11_*"
-h = 2
+estimate_h = 2   # faktyczny czas (PR #33); planowane podzadania: ChooseOrderIntent + PendingInteraction 'chooseOrder' + losowanie z SeededRng · StartRound: numer rundy, Blood, dobranie od rundy 2, naprzemienny rozpoczynający · Testy R04_*, R10_*, R11_*
 
 [[epic.story]]
 id = "E1-S02"
@@ -324,7 +358,6 @@ acceptance = [
   "GIVEN bohater przeciwnika ma 2 HP WHEN jednostka 3/3 trafia go w walce THEN mecz kończy się wygraną, kolejne linie się nie rozstrzygają",
 ]
 sp = 5
-sprint = "S3"
 wave = "W1"
 rules = ["R-30", "R-32", "R-33", "R-50", "R-70", "R-71"]
 estimate_h = 9
@@ -340,7 +373,6 @@ acceptance = [
   "GIVEN jednostka 4/4 bez przeciwnika WHEN dostaje Bonus Attack THEN wrogi bohater traci 4 HP",
 ]
 sp = 3
-sprint = "S3"
 wave = "W1"
 rules = ["R-34", "R-35"]
 estimate_h = 6
@@ -357,7 +389,6 @@ acceptance = [
   "GIVEN płonąca jednostka 2/2 WHEN kończy się runda THEN ma 1 HP",
 ]
 sp = 8
-sprint = "S4"
 wave = "W1"
 rules = ["R-15", "R-40", "R-41", "R-42", "R-43", "R-44", "R-45"]
 estimate_h = 14
@@ -374,7 +405,6 @@ acceptance = [
   "GIVEN jednostka z Unkillable WHEN ginie THEN po efektach pośmiertnych wraca do ręki",
 ]
 sp = 5
-sprint = "S5"
 wave = "W1"
 rules = ["R-46", "R-47", "R-51", "R-54"]
 estimate_h = 9
@@ -387,7 +417,6 @@ i_want = "wyciszać jednostki i zawracać je do ręki"
 so_that = "mieć odpowiedź na silne jednostki przeciwnika"
 acceptance = ["GIVEN wyciszona jednostka z OnDeath WHEN ginie THEN efekt pośmiertny się nie wykonuje"]
 sp = 3
-sprint = "S6"
 wave = "W2"
 rules = ["R-52", "R-53"]
 estimate_h = 6
@@ -400,7 +429,6 @@ i_want = "wybierać cel efektów 'przed walką'"
 so_that = "decydować zamiast losowania"
 acceptance = ["GIVEN jednostka z efektem przed walką i 2 wrogie cele WHEN walka dochodzi do linii THEN właściciel dostaje PendingInteraction z 2 opcjami"]
 sp = 3
-sprint = "S6"
 wave = "W2"
 rules = ["R-31", "R-84"]
 estimate_h = 8
@@ -452,7 +480,6 @@ acceptance = [
   "GIVEN akcja bez dostępnych celów WHEN pytam o LegalActions THEN karty nie ma na liście",
 ]
 sp = 5
-sprint = "S2"
 wave = "W1"
 rules = ["R-22", "R-25"]
 [[epic.story.task]]
@@ -476,7 +503,6 @@ acceptance = [
   "GIVEN jednostka z atakiem 1 WHEN dostaje -3 ataku THEN ma atak 0",
 ]
 sp = 3
-sprint = "S3"
 wave = "W1"
 rules = ["R-48", "R-61", "R-62"]
 estimate_h = 8
@@ -492,7 +518,6 @@ acceptance = [
   "GIVEN 9 Blood WHEN AddResource +2 THEN 10 Blood",
 ]
 sp = 3
-sprint = "S4"
 wave = "W1"
 rules = ["R-13", "R-63", "R-65"]
 estimate_h = 8
@@ -508,7 +533,6 @@ acceptance = [
   "GIVEN dowolna karta MVP WHEN ją zagram THEN istnieje test R-nn pokrywający jej efekt",
 ]
 sp = 3
-sprint = "S5"
 wave = "W1"
 rules = ["R-01"]
 estimate_h = 8
@@ -521,7 +545,6 @@ i_want = "żeby karty tańsze z ręki i przywoływane z ręki działały"
 so_that = "zagrywać kombinacje"
 acceptance = ["GIVEN 2 Tea Maid na planszy WHEN liczę koszt akcji za 3 THEN wynosi 1"]
 sp = 3
-sprint = "S6"
 wave = "W2"
 rules = ["R-23", "R-24"]
 estimate_h = 8
@@ -534,7 +557,6 @@ i_want = "opisać Tea Maid, Wyvern i Survivalist w DSL"
 so_that = "silnik nie znał numerów kart"
 acceptance = ["GIVEN dane kart WHEN szukam w Kernelu identyfikatorów 46, 60, 14 THEN ich nie ma, a testy R-23/R-46/R-67 przechodzą"]
 sp = 3
-sprint = "S6"
 wave = "W2"
 rules = ["R-67"]
 estimate_h = 6
@@ -547,7 +569,6 @@ i_want = "żeby karty przywołujące i przemieniające jednostki działały"
 so_that = "grać pełną pulą kart"
 acceptance = ["GIVEN karty 61 i 62 na planszy WHEN Transform z Partner THEN stają się 907 i 908"]
 sp = 3
-sprint = "S6"
 wave = "W2"
 rules = ["R-64", "R-69"]
 estimate_h = 8
@@ -560,7 +581,6 @@ i_want = "grać każdą kartą z prototypu"
 so_that = "gra miała pełną głębię"
 acceptance = ["GIVEN każda ze 130 kart WHEN ją zagram THEN zachowanie zgadza się z wyrocznią prototypu (E5-S02)"]
 sp = 8
-sprint = "S7"
 wave = "W2"
 estimate_h = 20
 
@@ -608,7 +628,6 @@ acceptance = [
   "GIVEN gracz 1 WHEN wysyła intencję w kroku gracza 0 THEN intencja jest odrzucona",
 ]
 sp = 3
-sprint = "S2"
 wave = "W1"
 rules = ["R-81", "R-82"]
 [[epic.story.task]]
@@ -626,7 +645,6 @@ i_want = "dostawać listę zdarzeń z rozstrzygnięcia (atak, obrażenia, śmier
 so_that = "animować to, co się stało, zamiast porównywać stany"
 acceptance = ["GIVEN walka w linii WHEN serwer wysyła MatchUpdated THEN zdarzenia są w kolejności rozstrzygnięcia, a karty przeciwnika z ręki są zanonimizowane"]
 sp = 3
-sprint = "S3"
 wave = "W1"
 rules = ["R-80"]
 estimate_h = 6
@@ -639,7 +657,6 @@ i_want = "żeby przeciwnik nie mógł grać w nieskończoność"
 so_that = "mecz miał tempo"
 acceptance = ["GIVEN aktywny gracz nie robi nic przez 90 s WHEN czas minie THEN krok jest automatycznie zakończony, a odpowiedź na PendingInteraction to pierwsza legalna opcja"]
 sp = 3
-sprint = "S4"
 wave = "W1"
 rules = ["R-31"]
 estimate_h = 6
@@ -655,7 +672,6 @@ acceptance = [
   "GIVEN gracz nie wraca przez 60 s WHEN czas minie THEN przegrywa walkowerem",
 ]
 sp = 5
-sprint = "S6"
 wave = "W2"
 rules = ["R-73"]
 estimate_h = 10
@@ -668,7 +684,6 @@ i_want = "ograniczyć zalewanie serwera intencjami"
 so_that = "jeden klient nie zablokował innych"
 acceptance = ["GIVEN klient wysyła > 20 intencji/s WHEN limit zostanie przekroczony THEN kolejne są odrzucane i logowane"]
 sp = 2
-sprint = "S5"
 wave = "W1"
 estimate_h = 5
 
@@ -680,7 +695,6 @@ i_want = "oglądać mecz na żywo z opóźnieniem"
 so_that = "organizować turniej na Sprint Review"
 acceptance = ["GIVEN obserwator w pokoju WHEN trwa mecz THEN widzi planszę bez rąk graczy, z opóźnieniem 1 rundy"]
 sp = 5
-sprint = "S7"
 wave = "W3"
 estimate_h = 10
 
@@ -730,7 +744,6 @@ acceptance = [
   "GIVEN karta niegrywalna WHEN próbuję ją przeciągnąć THEN nie da się jej upuścić, a UI nie wysyła intencji",
 ]
 sp = 5
-sprint = "S2"
 wave = "W1"
 rules = ["R-20"]
 [[epic.story.task]]
@@ -757,7 +770,6 @@ acceptance = [
   "GIVEN pending wyboru celu WHEN kliknę podświetloną jednostkę THEN wysyłany jest AnswerPendingIntent",
 ]
 sp = 3
-sprint = "S3"
 wave = "W1"
 rules = ["R-03", "R-04", "R-84"]
 estimate_h = 6
@@ -773,7 +785,6 @@ acceptance = [
   "GIVEN link z kodem pokoju WHEN go otworzę THEN kod jest wpisany automatycznie",
 ]
 sp = 3
-sprint = "S4"
 wave = "W1"
 estimate_h = 6
 
@@ -785,7 +796,6 @@ i_want = "widzieć grafiki kart i opis słów kluczowych po najechaniu"
 so_that = "rozumieć karty bez instrukcji"
 acceptance = ["GIVEN karta ze słowem Armored WHEN najadę na nią THEN widzę powiększenie i opis Armored"]
 sp = 3
-sprint = "S6"
 wave = "W2"
 estimate_h = 8
 
@@ -797,7 +807,6 @@ i_want = "widzieć ataki, obrażenia i śmierć jednostek oraz słyszeć efekty"
 so_that = "gra była czytelna i przyjemna"
 acceptance = ["GIVEN zdarzenia walki WHEN przychodzi MatchUpdated THEN odtwarzam je po kolei (atak, liczby obrażeń, śmierć) z dźwiękami z prototypu, bez blokowania wejścia na stałe"]
 sp = 5
-sprint = "S5"
 wave = "W1"
 estimate_h = 8
 
@@ -809,7 +818,6 @@ i_want = "poddać się, zobaczyć wynik i zagrać rewanż"
 so_that = "zamknąć mecz"
 acceptance = ["GIVEN koniec meczu WHEN pojawia się ekran wyniku THEN widzę zwycięzcę, powód i przycisk rewanżu"]
 sp = 2
-sprint = "S6"
 wave = "W2"
 estimate_h = 4
 
@@ -853,7 +861,6 @@ i_want = "porównywać Kernel z prototypem na tych samych scenariuszach"
 so_that = "wyłapywać odstępstwa od kanonu"
 acceptance = ["GIVEN fixtury z wyroczni (start, mulligan, dobieranie) WHEN uruchamiam testy THEN stan silnika zgadza się z fixturą lub różnica jest na liście ROZBIEZNOSCI"]
 sp = 3
-sprint = "S2"
 wave = "W1"
 rules = ["R-83"]
 [[epic.story.task]]
@@ -874,7 +881,6 @@ i_want = "zagrać z botem, który wykonuje legalne ruchy"
 so_that = "testować grę bez drugiego człowieka"
 acceptance = ["GIVEN mecz z botem WHEN bot jest aktywny THEN wykonuje tylko ruchy z LegalActions i kończy krok"]
 sp = 3
-sprint = "S3"
 wave = "W1"
 estimate_h = 6
 
@@ -886,7 +892,6 @@ i_want = "rozegrać 300 partii bez UI"
 so_that = "wykrywać zawieszenia i wyjątki (fuzzing) oraz sprawdzić determinizm"
 acceptance = ["GIVEN 300 partii z seedami 1..300 WHEN uruchamiam symulator THEN wszystkie się kończą, a powtórka seeda daje ten sam wynik"]
 sp = 3
-sprint = "S4"
 wave = "W1"
 rules = ["R-54", "R-83"]
 estimate_h = 6
@@ -899,7 +904,6 @@ i_want = "wybrać w lobby 'graj z botem'"
 so_that = "zagrać od razu bez szukania przeciwnika"
 acceptance = ["GIVEN lobby WHEN wybieram grę z botem THEN mecz startuje, bot gra przez ten sam kontrakt co człowiek (widzi tylko swój MatchView)"]
 sp = 3
-sprint = "S5"
 wave = "W1"
 estimate_h = 8
 
@@ -911,7 +915,6 @@ i_want = "mocniejszego bota"
 so_that = "gra z botem była wyzwaniem"
 acceptance = ["GIVEN 100 partii bot heurystyczny vs losowy WHEN symulator się kończy THEN heurystyczny wygrywa > 80%, budżet liczony w węzłach, nie w ms"]
 sp = 5
-sprint = "S6"
 wave = "W2"
 estimate_h = 12
 
@@ -923,7 +926,6 @@ i_want = "win-rate każdej karty z symulacji"
 so_that = "poprawiać statystyki kart na danych"
 acceptance = ["GIVEN 1000 partii WHEN generuję raport THEN mam tabelę karta → win-rate → liczba zagrań"]
 sp = 3
-sprint = "S7"
 wave = "W3"
 estimate_h = 6
 
@@ -969,7 +971,6 @@ acceptance = [
   "GIVEN 5 błędnych logowań w minutę WHEN próbuję szósty raz THEN dostaję odmowę (rate limit)",
 ]
 sp = 3
-sprint = "S2"
 wave = "W1"
 [[epic.story.task]]
 title = "Konta graczy na SQLite (hasła jako skrót, sesja w ciasteczku HttpOnly)"
@@ -989,7 +990,6 @@ i_want = "uruchamiać bazę PostgreSQL jednym poleceniem"
 so_that = "środowisko odpowiadało produkcji"
 acceptance = ["GIVEN parametr usePostgres w AppHost WHEN uruchamiam aspire run THEN serwer korzysta z kontenera PostgreSQL, migracje przechodzą na obu dostawcach"]
 sp = 3
-sprint = "S4"
 wave = "W1"
 estimate_h = 6
 
@@ -1001,7 +1001,6 @@ i_want = "zalogować się w przeglądarce"
 so_that = "grać na swoim koncie"
 acceptance = ["GIVEN ekran logowania WHEN podam poprawne dane THEN trafiam do lobby jako zalogowany, a błędne dane pokazują komunikat"]
 sp = 2
-sprint = "S3"
 wave = "W1"
 estimate_h = 4
 
@@ -1016,7 +1015,6 @@ acceptance = [
   "GIVEN zapisana legalna talia WHEN dołączam do pokoju THEN mogę ją wybrać",
 ]
 sp = 5
-sprint = "S6"
 wave = "W2"
 rules = ["R-01"]
 estimate_h = 10
@@ -1029,7 +1027,6 @@ i_want = "wejść na adres i zagrać bez instalacji"
 so_that = "testować grę między zajęciami"
 acceptance = ["GIVEN obraz kontenera z CI WHEN wdrażam na hosting (#8) THEN gra działa pod adresem HTTPS, a /health zwraca Healthy"]
 sp = 3
-sprint = "S5"
 wave = "W1"
 estimate_h = 6
 
@@ -1041,7 +1038,6 @@ i_want = "kompletną dokumentację modułów i instrukcję gracza"
 so_that = "ocenić EU5/EU6"
 acceptance = ["GIVEN koniec semestru WHEN otwieram Confluence THEN każdy moduł ma stronę (architektura, API, testy, wyniki pokrycia), a gracz ma instrukcję"]
 sp = 2
-sprint = "S5"
 wave = "W1"
 estimate_h = 5
 
@@ -1053,7 +1049,6 @@ i_want = "obejrzeć powtórkę zakończonego meczu"
 so_that = "analizować swoje błędy"
 acceptance = ["GIVEN zakończony mecz zapisany jako seed + intencje WHEN otwieram replay THEN odtwarzanie daje ten sam przebieg i wynik"]
 sp = 5
-sprint = "S6"
 wave = "W2"
 rules = ["R-83"]
 estimate_h = 10
@@ -1066,6 +1061,411 @@ i_want = "widzieć aktywne mecze, ranking i blokować oszustów"
 so_that = "prowadzić turniej"
 acceptance = ["GIVEN panel admina WHEN otwieram listę meczów THEN widzę aktywne mecze i mogę zablokować konto"]
 sp = 5
-sprint = "S7"
 wave = "W3"
 estimate_h = 12
+
+# =====================================================================================
+# Zadania spoza historyjek: faktyczna praca w sprintach, spotkania, porządki.
+# Godziny S0–S2 ustalone przez PO 2026-12-12 (spotkania z Discorda, praca poza nimi rozdzielona po równo).
+
+# ---------------------------------------------------------------- Sprint 0
+[[item]]
+id = "spotkanie-1"
+use = "spotkanie"
+title = "Spotkanie zespołu #1 (17.10)"
+sprint = "S0"
+date = "2026-10-17"
+status = "Gotowe"
+team = ["gabriel", "maciej", "adrian", "tomasz", "dawid"]
+h_each = "40m"
+
+[[item]]
+id = "spotkanie-2"
+use = "spotkanie"
+title = "Spotkanie zespołu #2 (27.10)"
+sprint = "S0"
+date = "2026-10-27"
+status = "Gotowe"
+team = "all"
+h_each = "2h 50m"
+
+[[item]]
+id = "spotkanie-3"
+use = "spotkanie"
+title = "Spotkanie zespołu #3 (02.11)"
+sprint = "S0"
+date = "2026-11-02"
+status = "Gotowe"
+team = "all"
+h_each = 3
+h_by = { pawel = 2, dawid = 2 }
+
+[[item]]
+id = "s0-praca-wlasna"
+title = "Praca własna zespołu — Sprint 0"
+epic = "E0"
+sprint = "S0"
+date = "2026-11-02"
+status = "Gotowe"
+desc = "Praca członków zespołu poza spotkaniami przy zadaniach Sprintu 0 (razem około 14 h, rozdzielone po równo)."
+team = "all"
+h_each = "2h 20m"
+
+[[item]]
+id = "s0-analiza"
+title = "Analiza materiałów źródłowych i rozbieżności reguł"
+epic = "E0"
+sprint = "S0"
+sp = 2
+status = "Gotowe"
+desc = "Przegląd poprzedniego prototypu JS (revibance), wersji C#/Godot, starej specyfikacji zasad i wymagań uczelni. Spisanie 20 rozbieżności reguł D-01…D-20."
+
+[[item]]
+id = "s0-decyzje"
+title = "Decyzje technologiczne i środowiskowe"
+epic = "E0"
+sprint = "S0"
+sp = 1
+status = "Gotowe"
+desc = "Decyzje ADR-0001…0010: stos technologiczny, GitHub z kopią na Bitbucket, silnik pisany od nowa i deterministyczny, serwer autorytatywny, najpierw SQLite, potem PostgreSQL."
+
+[[item]]
+id = "s0-szkielet"
+title = "Szkielet repozytorium, CI i skrypty środowiska"
+epic = "E0"
+sprint = "S0"
+sp = 1
+status = "Gotowe"
+desc = "Szkielet repo, CI na GitHubie, szablony PR i zgłoszeń, skrypty instalacji i diagnostyki, układ folderów dokumentacji."
+
+[[item]]
+id = "s0-agenci"
+title = "System agentów AI i konstytucja projektu"
+epic = "E0"
+sprint = "S0"
+sp = 1
+status = "Gotowe"
+desc = "AGENTS.md, role, reguły i skille dla agentów AI oraz konstytucja projektu (wersja 2 przyjęta w ADR-0012)."
+
+[[item]]
+id = "s0-openspec"
+title = "Specyfikacja reguł gry w OpenSpec"
+epic = "E0"
+sprint = "S0"
+sp = 1
+status = "Gotowe"
+desc = "55 reguł gry R-nn zapisanych w OpenSpec ze scenariuszami GIVEN/WHEN/THEN."
+
+[[item]]
+id = "s0-backlog"
+title = "Backlog produktu: epiki i historyjki"
+epic = "E0"
+sprint = "S0"
+sp = 1
+status = "Gotowe"
+desc = "Backlog z 7 epikami i 56 historyjkami, z kryteriami akceptacji i szacunkami."
+
+[[item]]
+id = "s0-zadanie-1"
+title = "Zadanie 1: struktura dokumentacji SDD w Confluence"
+epic = "E0"
+sprint = "S0"
+sp = 0.5
+status = "Gotowe"
+desc = "Struktura dokumentacji SDD i pierwsze 4 strony w Confluence (ADR-0011)."
+
+[[item]]
+id = "s0-zamkniecie"
+title = "Zamknięcie sprintu: develop → main"
+epic = "E0"
+sprint = "S0"
+sp = 0.5
+status = "Gotowe"
+desc = "Scalenie develop do main na koniec sprintu (PR #23)."
+
+# ---------------------------------------------------------------- Sprint 1
+[[item]]
+id = "s1-prototyp-v1"
+type = "Historyjka"
+title = "Prototyp gry w wersji 1.0"
+sprint = "S1"
+sp = 5
+who = "adrian"
+status = "Gotowe"
+desc = "Wydanie 1.0.0 (4.11) przeglądarkowego prototypu z pełniejszymi zasadami gry."
+[[item.task]]
+title = "Rdzeń zasad i karty v1.0.0"
+h = 4
+who = "adrian"
+[[item.task]]
+title = "Wydanie v1.0.0 i testy ręczne"
+h = 3
+who = "adrian"
+
+[[item]]
+id = "s1-ui"
+type = "Historyjka"
+title = "Nowe UI, samouczek i ekran ładowania w prototypie"
+sprint = "S1"
+sp = 3
+who = "adrian"
+status = "Gotowe"
+desc = "Nowy wygląd prototypu, samouczek dla nowych graczy i ekran ładowania (16.11)."
+[[item.task]]
+title = "Nowe UI i ekran ładowania"
+h = 3
+who = "adrian"
+[[item.task]]
+title = "Samouczek"
+h = 2
+who = "adrian"
+
+[[item]]
+id = "s1-balans"
+title = "Balans kart i poprawki błędów prototypu (v1.0.1)"
+sprint = "S1"
+sp = 3
+who = "pawel"
+status = "Gotowe"
+desc = "Wersja 1.0.1 (5.11): poprawki błędów i zmiany balansu kart."
+[[item.task]]
+title = "Poprawki błędów v1.0.1"
+h = 2.5
+who = "pawel"
+[[item.task]]
+title = "Balans kart"
+h = 2
+who = "pawel"
+
+[[item]]
+id = "s1-przeglad"
+title = "Przegląd prototypu z zespołem"
+sprint = "S1"
+sp = 1
+status = "Gotowe"
+date = "2026-11-16"
+desc = "Pozostałe zadania Sprintu 1: wspólne sprawdzanie prototypu i uwagi do niego (razem około 3 h, rozdzielone po równo)."
+team = "all"
+h_each = 0.5
+
+# ---------------------------------------------------------------- Sprint 2
+[[item]]
+id = "spotkanie-4"
+use = "spotkanie"
+title = "Spotkanie zespołu #4 (21.11)"
+sprint = "S2"
+date = "2026-11-21"
+status = "Gotowe"
+team = "all"
+h_each = 3
+h_by = { pawel = 1.5, dawid = 1.5 }
+
+[[item]]
+id = "s2-prototyp-kanon"
+title = "Wcielenie prototypu do repo jako kanonu reguł"
+sprint = "S2"
+sp = 0.5
+who = "adrian"
+h = 1
+status = "Gotowe"
+desc = "Prototyp dołączony do repo jako prototype/ (PR #25) i przyjęty jako źródło zasad gry (ADR-0013, PR #27)."
+
+[[item]]
+id = "s2-cve"
+type = "Błąd w programie"
+title = "CI nie przechodzi przez lukę CVE w Aspire"
+epic = "E0"
+sprint = "S2"
+sp = 1
+who = "maciej"
+h = 0.5
+status = "Gotowe"
+desc = "Podbicie Aspire do 13.6.5 z powodu luki CVE, która blokowała CI (PR #26)."
+
+[[item]]
+id = "s2-node"
+title = "Przeniesienie silnika i backendu na Node.js + TypeScript"
+epic = "E0"
+sprint = "S2"
+sp = 1
+who = "maciej"
+h = 2.5
+status = "Gotowe"
+desc = "Silnik i backend przeniesione z .NET na Node.js i TypeScript (ADR-0015, PR #31)."
+
+[[item]]
+id = "s2-narzedzia"
+title = "Narzędzia repo z Pythona na npm, START.md"
+epic = "E0"
+sprint = "S2"
+sp = 0.5
+who = "maciej"
+h = 1
+status = "Gotowe"
+desc = "Skrypty repo przepisane z Pythona na polecenia npm, do tego START.md i krótkie README (PR #32)."
+
+[[item]]
+id = "s2-agenci"
+title = "Odchudzenie systemu agentów"
+epic = "E0"
+sprint = "S2"
+sp = 0.5
+who = "gabriel"
+h = 0.5
+status = "Gotowe"
+desc = "Mniej ról i skilli agentów AI, adaptery tylko dla Claude Code (ADR-0014, PR #30)."
+
+[[item]]
+id = "s2-porzadki"
+title = "Porządki w repo: tylko main i develop, develop → main"
+epic = "E0"
+sprint = "S2"
+sp = 0.5
+who = "gabriel"
+h = 0.5
+status = "Gotowe"
+desc = "Na GitHubie zostały tylko gałęzie main i develop. Scalenie develop do main (PR #24)."
+
+[[item]]
+id = "s2-organizacja"
+title = "Przeniesienie repo do organizacji rejoltance"
+epic = "E0"
+sprint = "S2"
+sp = 2
+who = "maciej"
+h = 1.5
+status = "Gotowe"
+desc = "Repo przeniesione do organizacji rejoltance na GitHubie, linki w dokumentacji poprawione (PR #29)."
+
+[[item]]
+id = "s2-confluence"
+title = "Odświeżenie stron w Confluence"
+epic = "E0"
+sprint = "S2"
+sp = 0.5
+who = "gabriel"
+h = 0.25
+status = "Gotowe"
+desc = "Odświeżony eksport stron dokumentacji do Confluence (PR #28)."
+
+[[item]]
+id = "s2-jira"
+title = "Uruchomienie Jiry i sprintów"
+epic = "E0"
+sprint = "S2"
+sp = 0.5
+who = "gabriel"
+h = 0.25
+status = "Gotowe"
+desc = "Pierwsze kroki w Jirze PB i sprawdzanie, dlaczego nie da się utworzyć sprintu."
+
+[[item]]
+id = "s2-prototyp-v004"
+title = "Prototyp: v0.0.4, replay, tryb obserwatora, grafiki kart"
+sprint = "S2"
+sp = 1
+who = "adrian"
+h = 2
+status = "Gotowe"
+desc = "W prototypie: wersja 0.0.4 z nowymi kartami, replay, tryb obserwatora, grafiki kart, kolejne karty i tryb RGB."
+
+[[item]]
+id = "s2-test-jiry"
+type = "Błąd w programie"
+title = "Test Jiry"
+epic = "E0"
+sprint = "S2"
+sp = 0.5
+status = "Gotowe"
+date = "2026-11-21"
+desc = "Wspólne testowanie Jiry PB (razem około godziny, rozdzielone po równo)."
+team = "all"
+h_total = 1
+
+[[item]]
+id = "s2-blad-sprinty"
+type = "Błąd w programie"
+title = "Nie można robić sprintów"
+epic = "E0"
+sprint = "S2"
+sp = 0.5
+status = "Gotowe"
+date = "2026-11-21"
+desc = "W Jirze PB nie dało się utworzyć sprintu. Błąd zgłoszony prowadzącemu, który go naprawił."
+[[item.task]]
+title = "Poszukiwanie dokąd prowadzi link"
+h = 0.5
+who = "pawel"
+
+[[item]]
+id = "s2-mail"
+title = "Napisanie maila"
+epic = "E0"
+sprint = "S2"
+sp = 0.5
+who = "gabriel"
+h = 0.25
+status = "Gotowe"
+date = "2026-11-23"
+
+# ---------------------------------------------------------------- Sprint 3
+[[item]]
+id = "s3-przebieg"
+title = "Przebieg sprintów 0–2 w dokumentacji"
+epic = "E0"
+sprint = "S3"
+sp = 0.5
+who = "gabriel"
+h = 1
+status = "Gotowe"
+date = "2026-12-11"
+desc = "Opis, co zespół faktycznie zrobił w sprintach 0–2 (PR #34)."
+
+[[item]]
+id = "s3-plan"
+title = "Plan synchronizacji Jiry z repozytorium"
+epic = "E0"
+sprint = "S3"
+sp = 2
+who = "gabriel"
+h = 3
+status = "Gotowe"
+date = "2026-12-12"
+desc = "Przegląd Jiry, ustalenia i plan: backlog w repo jako źródło, skrypt do Jiry, podział godzin za sprinty 0–2."
+
+[[item]]
+id = "s3-skrypt"
+title = "Model backlogu i skrypt sync-jira"
+epic = "E0"
+sprint = "S3"
+sp = 3
+who = "gabriel"
+desc = "Backlog w repo opisuje zadania, osoby, godziny i sprinty. Skrypt wysyła je do Jiry i pokazuje raport sprintu."
+[[item.task]]
+title = "Model backlogu i plik kluczy"
+h = 2
+who = "gabriel"
+[[item.task]]
+title = "Skrypt sync-jira (plan, push, raport, worklog)"
+h = 2
+who = "gabriel"
+
+[[item]]
+id = "s3-historia"
+title = "Przeniesienie godzin S0–S2 i zamknięcie sprintów"
+epic = "E0"
+sprint = "S3"
+sp = 1
+who = "gabriel"
+h = 2
+desc = "Godziny ze spotkań i z Discorda wpisane do Jiry. Sprinty 0–2 wystartowane i zamknięte z właściwymi datami."
+
+[[item]]
+id = "s3-dokumentacja"
+title = "Instrukcja Jiry, skill agenta i PR"
+epic = "E0"
+sprint = "S3"
+sp = 0.5
+who = "gabriel"
+h = 1
+desc = "Instrukcja pracy z Jirą, nowy opis skilla rj-backlog-to-jira i Pull Request z całą zmianą."

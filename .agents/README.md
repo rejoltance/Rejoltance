@@ -24,7 +24,7 @@ Korzystamy z **Claude Code** oraz narzędzi, które czytają `AGENTS.md` i `.age
 | `rj-oracle-diff` | porównanie silnika z prototypem JS (`prototype/game`) |
 | `rj-pr-ready` | lista kontrolna przed otwarciem PR |
 | `rj-write-adr` | nowa decyzja architektoniczna (ADR) |
-| `rj-backlog-to-jira` | zmiany w `backlog.toml` i pliki CSV do Jiry |
+| `rj-backlog-to-jira` | planowanie w `backlog.toml` i podgląd zmian w Jirze (`npm run jira:plan`) |
 | `rj-sync-confluence` | walidacja `docs/` i eksport stron do Confluence |
 
 ## Adaptery
