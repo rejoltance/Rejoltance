@@ -1409,6 +1409,7 @@ status = "Gotowe"
 date = "2026-11-23"
 
 # ---------------------------------------------------------------- Sprint 3
+# Godziny S3 ustalone przez PO 2026-12-12: razem 4 h 30 min (praca PO z agentem AI).
 [[item]]
 id = "s3-przebieg"
 title = "Przebieg sprintów 0–2 w dokumentacji"
@@ -1416,7 +1417,7 @@ epic = "E0"
 sprint = "S3"
 sp = 0.5
 who = "gabriel"
-h = 1
+h = 0.5
 status = "Gotowe"
 date = "2026-12-11"
 desc = "Opis, co zespół faktycznie zrobił w sprintach 0–2 (PR #34)."
@@ -1428,7 +1429,7 @@ epic = "E0"
 sprint = "S3"
 sp = 2
 who = "gabriel"
-h = 3
+h = 1
 status = "Gotowe"
 date = "2026-12-12"
 desc = "Przegląd Jiry, ustalenia i plan: backlog w repo jako źródło, skrypt do Jiry, podział godzin za sprinty 0–2."
@@ -1440,14 +1441,16 @@ epic = "E0"
 sprint = "S3"
 sp = 3
 who = "gabriel"
+status = "Gotowe"
+date = "2026-12-12"
 desc = "Backlog w repo opisuje zadania, osoby, godziny i sprinty. Skrypt wysyła je do Jiry i pokazuje raport sprintu."
 [[item.task]]
 title = "Model backlogu i plik kluczy"
-h = 2
+h = "45m"
 who = "gabriel"
 [[item.task]]
 title = "Skrypt sync-jira (plan, push, raport, worklog)"
-h = 2
+h = "45m"
 who = "gabriel"
 
 [[item]]
@@ -1457,7 +1460,9 @@ epic = "E0"
 sprint = "S3"
 sp = 1
 who = "gabriel"
-h = 2
+h = 1
+status = "Gotowe"
+date = "2026-12-12"
 desc = "Godziny ze spotkań i z Discorda wpisane do Jiry. Sprinty 0–2 wystartowane i zamknięte z właściwymi datami."
 
 [[item]]
@@ -1467,5 +1472,7 @@ epic = "E0"
 sprint = "S3"
 sp = 0.5
 who = "gabriel"
-h = 1
+h = 0.5
+status = "Gotowe"
+date = "2026-12-12"
 desc = "Instrukcja pracy z Jirą, nowy opis skilla rj-backlog-to-jira i Pull Request z całą zmianą."
