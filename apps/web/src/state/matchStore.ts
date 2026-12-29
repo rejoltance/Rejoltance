@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { CardInfo, Intent, MatchView } from '@rejoltance/contracts';
-import { createSocketTransport, type MatchTransport } from '../net/matchConnection';
+import { createSocketTransport, fetchCardsFromApi, type MatchTransport } from '../net/matchConnection';
 
 interface MatchStore {
   view: MatchView | null;
@@ -46,12 +46,6 @@ export function createMatchStore(transport: MatchTransport, fetchCards: () => Pr
         }),
     };
   });
-}
-
-async function fetchCardsFromApi(): Promise<CardInfo[]> {
-  const response = await fetch('/api/cards');
-  if (!response.ok) throw new Error(`GET /api/cards failed: ${response.status}`);
-  return response.json();
 }
 
 export const useMatchStore = createMatchStore(createSocketTransport(), fetchCardsFromApi);

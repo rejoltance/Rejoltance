@@ -141,13 +141,17 @@ class JiraClient extends AtlassianClient {
 
   async fieldIds(): Promise<FieldIds> {
     const all = await this.request<{ id: string; name: string }[]>('GET', '/rest/api/2/field');
-    const ids = {} as FieldIds;
-    for (const [k, name] of Object.entries(FIELD_NAMES) as [keyof FieldIds, string][]) {
+    const find = (name: string) => {
       const field = all.find((f) => f.name === name);
       if (!field) throw new Error(`Jira has no field '${name}'`);
-      ids[k] = field.id;
-    }
-    return ids;
+      return field.id;
+    };
+    return {
+      sp: find(FIELD_NAMES.sp),
+      epicLink: find(FIELD_NAMES.epicLink),
+      epicName: find(FIELD_NAMES.epicName),
+      sprint: find(FIELD_NAMES.sprint),
+    };
   }
 
   async sprints(board: number): Promise<Map<number, JiraSprint>> {
@@ -229,9 +233,9 @@ async function connect(url: string): Promise<Setup | undefined> {
   const { data, keys } = base;
   const ctx: Context = {
     fields,
-    keyOf: (id) => (typeof keys[id] === 'string' ? (keys[id] as string) : undefined),
+    keyOf: (id) => (typeof keys[id] === 'string' ? keys[id] : undefined),
     login: (m) => data.member.find((x) => x.id === m)?.jira,
-    sprintIdOf: (s) => (typeof keys[s] === 'number' ? (keys[s] as number) : undefined),
+    sprintIdOf: (s) => (typeof keys[s] === 'number' ? keys[s] : undefined),
     sprintState: (id) => jiraSprints.get(id)?.state,
   };
   // Time tracking is settable only if it is on the edit screen; check one existing issue of the project.
@@ -511,7 +515,7 @@ if (isMain) {
       },
     });
     if (values.insecure) process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
-    const url = values.url!;
+    const url = values.url;
     if (values.pull) return pull(url);
     if (values.plan || values.push) return planOrPush(url, values.only, values.push);
     if (values.report) return report(url, values.sprint);

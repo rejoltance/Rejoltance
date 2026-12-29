@@ -9,6 +9,7 @@
     "moduleResolution": "nodenext",
     "types": ["node"],
     "strict": true,
+    "noUncheckedIndexedAccess": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
@@ -20,5 +21,5 @@
     "noUncheckedSideEffectImports": true,
     "skipLibCheck": true
   },
-  "include": ["packages/*/src", "packages/*/test", "apps/server/src", "apps/server/test", "tools/**/*.ts", "vitest.config.ts"]
+  "include": ["packages/*/src", "packages/*/test", "apps/server/src", "apps/server/test", "vitest.config.ts"]
 }

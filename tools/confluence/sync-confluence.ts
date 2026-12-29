@@ -493,7 +493,7 @@ if (isMain) {
     if (values.export) exportBundle(selected, mdFiles);
     if (values.publish) {
       return publish(selected, {
-        url: values.url!, spaceKey: values['space-key'], dryRun: values['dry-run'], onlyExisting: values['only-existing'], insecure: values.insecure,
+        url: values.url, spaceKey: values['space-key'], dryRun: values['dry-run'], onlyExisting: values['only-existing'], insecure: values.insecure,
       });
     }
     if (!values.export) {

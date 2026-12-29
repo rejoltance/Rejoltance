@@ -46,3 +46,17 @@ jobs:
             echo "::error::PR title must look like 'REJ-123: add fatigue damage'"
             exit 1
           fi
+      - name: Checkout repository for PR size check
+        if: ${{ !(github.head_ref == 'develop' && github.base_ref == 'main') && github.event.pull_request.user.login != 'dependabot[bot]' }}
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Warn on oversized PR (> 800 changed lines, excluding lockfile and prototype)
+        if: ${{ !(github.head_ref == 'develop' && github.base_ref == 'main') && github.event.pull_request.user.login != 'dependabot[bot]' }}
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          TOTAL=$(git diff --numstat "origin/${BASE}...HEAD" -- . ':!package-lock.json' ':!prototype/**' | awk '{ if ($1 ~ /^[0-9]+$/) add += $1; if ($2 ~ /^[0-9]+$/) del += $2 } END { print add + del + 0 }')
+          if [ "$TOTAL" -gt 800 ]; then
+            echo "::warning::This PR changes $TOTAL lines (excluding package-lock.json and prototype/). Consider splitting PRs over 800 lines so review stays effective."
+          fi

@@ -17,7 +17,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   client.close();
-  server.io.close();
+  await server.io.close();
   await server.app.close();
 });
 

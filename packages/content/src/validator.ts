@@ -1,4 +1,7 @@
-import { CardRules, isToken, isUnit, type CardDefinition, type ConditionDefinition, type DeckDefinition, type DslNumber } from './types.ts';
+import {
+  CardRules, isToken, isUnit,
+  type ActionDefinition, type CardDefinition, type ConditionDefinition, type DeckDefinition, type DslNumber, type EffectDefinition,
+} from './types.ts';
 import { Vocabulary } from './vocabulary.ts';
 
 /** Zones where the effect is active, normalised to a list. */
@@ -20,25 +23,31 @@ export function validateCard(card: CardDefinition): string[] {
     if (!Vocabulary.keywords.has(keyword)) problems.push(`${at}: unknown keyword '${keyword}'`);
   }
 
-  for (const effect of card.Effects ?? []) {
-    if (!Vocabulary.triggers.has(effect.Trigger)) problems.push(`${at}: unknown trigger '${effect.Trigger}'`);
-    for (const zone of zonesOf(effect.Zone)) {
-      if (!Vocabulary.zones.has(zone)) problems.push(`${at}: unknown zone '${zone}'`);
-    }
-    if (effect.Condition) problems.push(...validateCondition(effect.Condition, at));
+  for (const effect of card.Effects ?? []) problems.push(...validateEffect(effect, at));
+  return problems;
+}
 
-    for (const action of effect.Actions) {
-      if (!Vocabulary.actions.has(action.Type)) problems.push(`${at}: unknown action '${action.Type}'`);
-      if (action.Target !== undefined && !Vocabulary.targets.has(action.Target)) problems.push(`${at}: unknown target '${action.Target}' in ${action.Type}`);
-      if (action.StatusKeyword !== undefined && !Vocabulary.keywords.has(action.StatusKeyword)) {
-        problems.push(`${at}: unknown status '${action.StatusKeyword}' in ${action.Type}`);
-      }
-      for (const field of ['Amount', 'BuffAtk', 'BuffHp'] as const) {
-        if (action[field] !== undefined && !isDslNumber(action[field])) problems.push(`${at}: ${field} in ${action.Type} is not a number or { Count }`);
-      }
-    }
+function validateEffect(effect: EffectDefinition, at: string): string[] {
+  const problems: string[] = [];
+  if (!Vocabulary.triggers.has(effect.Trigger)) problems.push(`${at}: unknown trigger '${effect.Trigger}'`);
+  for (const zone of zonesOf(effect.Zone)) {
+    if (!Vocabulary.zones.has(zone)) problems.push(`${at}: unknown zone '${zone}'`);
   }
+  if (effect.Condition) problems.push(...validateCondition(effect.Condition, at));
+  for (const action of effect.Actions) problems.push(...validateAction(action, at));
+  return problems;
+}
 
+function validateAction(action: ActionDefinition, at: string): string[] {
+  const problems: string[] = [];
+  if (!Vocabulary.actions.has(action.Type)) problems.push(`${at}: unknown action '${action.Type}'`);
+  if (action.Target !== undefined && !Vocabulary.targets.has(action.Target)) problems.push(`${at}: unknown target '${action.Target}' in ${action.Type}`);
+  if (action.StatusKeyword !== undefined && !Vocabulary.keywords.has(action.StatusKeyword)) {
+    problems.push(`${at}: unknown status '${action.StatusKeyword}' in ${action.Type}`);
+  }
+  for (const field of ['Amount', 'BuffAtk', 'BuffHp'] as const) {
+    if (action[field] !== undefined && !isDslNumber(action[field])) problems.push(`${at}: ${field} in ${action.Type} is not a number or { Count }`);
+  }
   return problems;
 }
 

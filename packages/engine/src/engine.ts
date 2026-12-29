@@ -180,14 +180,14 @@ export function startRound(state: MatchState, events: DomainEvent[]): MatchState
 /** R-14: empty deck → fatigue damage 1, 2, 3… (no reshuffle). R-13: full hand (8) → the drawn card goes to the discard pile. */
 export function draw(state: MatchState, seat: number, events: DomainEvent[]): MatchState {
   const player = playerOf(state, seat);
-  if (player.deck.length === 0) {
+  const cardId = player.deck[0];
+  if (cardId === undefined) {
     const amount = player.fatigueCounter + 1;
     state = withPlayer(state, seat, { ...player, fatigueCounter: amount, hp: player.hp - amount });
     events.push({ type: 'fatigueDamage', seat, amount });
     return checkDefeat(state, events);
   }
-
-  const [cardId, ...deck] = player.deck;
+  const deck = player.deck.slice(1);
   if (player.hand.length >= GameRules.HandLimit) {
     events.push({ type: 'cardBurned', seat, cardId });
     return withPlayer(state, seat, { ...player, deck, discard: [...player.discard, cardId] });
@@ -200,10 +200,11 @@ export function draw(state: MatchState, seat: number, events: DomainEvent[]): Ma
 
 function checkDefeat(state: MatchState, events: DomainEvent[]): MatchState {
   const dead = state.players.filter((p) => p.hp <= 0).map((p) => p.seat);
-  if (dead.length === 0) return state;
+  const [loser] = dead;
+  if (loser === undefined) return state;
   // R-71: both heroes dead at once = draw (prototype outcome depends on check order, see 04-rozbieznosci-prototypu.md D-01).
   if (dead.length === 2) return finish(state, null, 'draw', events);
-  return finish(state, 1 - dead[0], 'hp', events);
+  return finish(state, 1 - loser, 'hp', events);
 }
 
 function finish(state: MatchState, winnerSeat: number | null, reason: string, events: DomainEvent[]): MatchState {
