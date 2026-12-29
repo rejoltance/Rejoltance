@@ -1,57 +1,207 @@
 import { randomInt } from 'node:crypto';
-import type { DomainEvent, Intent, MatchView } from '@rejoltance/contracts';
+import type { CreateRoomResponse, DomainEvent, Intent, MatchView } from '@rejoltance/contracts';
 import type { CardCatalog } from '@rejoltance/content';
 import { IllegalIntentError, toView, toViewerEvents, type MatchEngine, type MatchState } from '@rejoltance/engine';
+import { generateRoomCode, normalizeRoomCode } from './roomCode.ts';
+
+export type Seat = 0 | 1;
+
+export interface RecordedIntent {
+  readonly seat: Seat;
+  readonly intent: Intent;
+}
+
+export interface SeatUpdate {
+  readonly seat: Seat;
+  readonly socketId: string;
+  readonly view: MatchView;
+  readonly events: DomainEvent[];
+}
+
+export interface ApplyResult {
+  readonly callerView: MatchView;
+  readonly updates: readonly SeatUpdate[];
+}
+
+export interface SessionManagerOptions {
+  now?: () => Date;
+  nextSeed?: () => number;
+  nextRoomCode?: () => string;
+  maxRooms?: number;
+}
+
+type RoomRecord =
+  | {
+      readonly status: 'waiting';
+      readonly roomCode: string;
+      readonly matchId: string;
+      readonly hostSocketId: string;
+      readonly hostDeckName: string;
+    }
+  | {
+      readonly status: 'playing';
+      readonly roomCode: string;
+      readonly matchId: string;
+    };
 
 interface MatchSession {
   readonly id: string;
   readonly seed: number;
-  readonly ownerId: string;
+  readonly mode: 'sandbox' | 'pvp';
+  readonly roomCode: string | null;
+  readonly seats: readonly [string, string];
   state: MatchState;
-  /** Replay = seed + ordered intents (ADR-0004). */
-  readonly intents: Intent[];
+  /** Replay = seed + ordered intents with seat (ADR-0004, R-83). */
+  readonly intents: RecordedIntent[];
 }
 
+const DEFAULT_MAX_ROOMS = 100;
+const MAX_CODE_ATTEMPTS = 16;
+
 /**
- * Owns live matches in memory. Node runs one intent at a time and the engine is synchronous,
+ * Owns waiting rooms and live matches in memory. Node runs one intent at a time and the engine is synchronous,
  * so the engine never sees concurrent changes to one match.
  */
 export class MatchSessionManager {
   readonly #sessions = new Map<string, MatchSession>();
+  readonly #roomsByCode = new Map<string, RoomRecord>();
+  readonly #waitingCodeBySocket = new Map<string, string>();
   readonly #catalog: CardCatalog;
   readonly #engine: MatchEngine;
   readonly #now: () => Date;
+  readonly #nextSeed: () => number;
+  readonly #nextRoomCode: () => string;
+  readonly #maxRooms: number;
 
-  constructor(catalog: CardCatalog, engine: MatchEngine, now: () => Date = () => new Date()) {
+  constructor(catalog: CardCatalog, engine: MatchEngine, options: SessionManagerOptions = {}) {
     this.#catalog = catalog;
     this.#engine = engine;
-    this.#now = now;
+    this.#now = options.now ?? (() => new Date());
+    this.#nextSeed = options.nextSeed ?? (() => randomInt(0, 2 ** 48));
+    this.#nextRoomCode = options.nextRoomCode ?? generateRoomCode;
+    this.#maxRooms = options.maxRooms ?? DEFAULT_MAX_ROOMS;
   }
 
   get activeMatches(): number {
     return this.#sessions.size;
   }
 
+  get waitingRooms(): number {
+    return this.#waitingCodeBySocket.size;
+  }
+
+  getRecordedIntents(matchId: string): readonly RecordedIntent[] {
+    return this.#sessions.get(matchId)?.intents ?? [];
+  }
+
   createSandbox(ownerId: string, deckA: string, deckB: string, seed?: number): MatchView {
-    const stamp = this.#now().toISOString().replace(/\D/g, '').slice(0, 14);
-    const matchId = `m-${stamp}-${randomInt(1000, 10000)}`;
-    const matchSeed = seed ?? randomInt(0, 2 ** 48);
+    const matchId = this.#newMatchId();
+    const matchSeed = seed ?? this.#nextSeed();
     const { state } = this.#engine.newMatch({ matchId, seed: matchSeed, deckSeatA: this.#deck(deckA), deckSeatB: this.#deck(deckB) });
-    this.#sessions.set(matchId, { id: matchId, seed: matchSeed, ownerId, state, intents: [] });
+    this.#sessions.set(matchId, { id: matchId, seed: matchSeed, mode: 'sandbox', roomCode: null, seats: [ownerId, ownerId], state, intents: [] });
     return toView(this.#catalog, this.#engine, state, 0);
   }
 
-  apply(matchId: string, playerId: string, intent: Intent): { view: MatchView; events: DomainEvent[] } {
+  createRoom(socketId: string, deckName: string): CreateRoomResponse {
+    this.#deck(deckName);
+    this.handleDisconnect(socketId);
+    if (this.#roomsByCode.size >= this.#maxRooms) throw new IllegalIntentError('Maximum number of rooms reached.');
+
+    const roomCode = this.#allocateRoomCode();
+    const matchId = this.#newMatchId();
+    this.#roomsByCode.set(roomCode, { status: 'waiting', roomCode, matchId, hostSocketId: socketId, hostDeckName: deckName });
+    this.#waitingCodeBySocket.set(socketId, roomCode);
+    return { roomCode, matchId };
+  }
+
+  joinRoom(socketId: string, rawCode: string, deckName: string): ApplyResult {
+    const roomCode = normalizeRoomCode(rawCode);
+    const room = this.#roomsByCode.get(roomCode);
+    if (!room) throw new IllegalIntentError('Room not found.');
+    if (room.status === 'playing') throw new IllegalIntentError('Room is full.');
+    if (room.hostSocketId === socketId) throw new IllegalIntentError('You cannot join your own room.');
+
+    const deckSeatA = this.#deck(room.hostDeckName);
+    const deckSeatB = this.#deck(deckName);
+    const matchSeed = this.#nextSeed();
+    const { state, events } = this.#engine.newMatch({ matchId: room.matchId, seed: matchSeed, deckSeatA, deckSeatB });
+
+    const session: MatchSession = {
+      id: room.matchId,
+      seed: matchSeed,
+      mode: 'pvp',
+      roomCode,
+      seats: [room.hostSocketId, socketId],
+      state,
+      intents: [],
+    };
+    this.#roomsByCode.set(roomCode, { status: 'playing', roomCode, matchId: room.matchId });
+    this.#waitingCodeBySocket.delete(room.hostSocketId);
+    this.#sessions.set(room.matchId, session);
+
+    const updates = this.#buildUpdates(session, state, events);
+    const guestUpdate = updates[1];
+    if (!guestUpdate) throw new Error('PvP join did not produce a guest update.');
+    return { callerView: guestUpdate.view, updates };
+  }
+
+  apply(matchId: string, socketId: string, intent: Intent): ApplyResult {
     const session = this.#sessions.get(matchId);
     if (!session) throw new IllegalIntentError(`Match '${matchId}' does not exist.`);
-    // Sandbox: the creator controls seat 0. Seat assignment for PvP is backlog E3.
-    if (session.ownerId !== playerId) throw new IllegalIntentError('You are not a player in this match.');
 
-    const seat = 0;
+    const seat = this.#seatOf(session, socketId);
     const result = this.#engine.reduce(session.state, seat, intent);
     session.state = result.state;
-    session.intents.push(intent);
-    return { view: toView(this.#catalog, this.#engine, result.state, seat), events: toViewerEvents(result.events, seat) };
+    session.intents.push({ seat, intent });
+
+    const updates = this.#buildUpdates(session, result.state, result.events);
+    const callerUpdate = updates[seat];
+    if (!callerUpdate) throw new Error(`Missing update for seat ${seat}.`);
+    return { callerView: callerUpdate.view, updates };
+  }
+
+  /** Removes a waiting room hosted by `socketId`. Active matches stay alive (reconnect is backlog E3-S05). */
+  handleDisconnect(socketId: string): void {
+    const roomCode = this.#waitingCodeBySocket.get(socketId);
+    if (roomCode === undefined) return;
+    this.#waitingCodeBySocket.delete(socketId);
+    const room = this.#roomsByCode.get(roomCode);
+    if (room && room.status === 'waiting' && room.hostSocketId === socketId) {
+      this.#roomsByCode.delete(roomCode);
+    }
+  }
+
+  #buildUpdates(session: MatchSession, state: MatchState, events: readonly DomainEvent[]): SeatUpdate[] {
+    const seats: readonly Seat[] = session.mode === 'sandbox' ? [0] : [0, 1];
+    return seats.map((seat) => ({
+      seat,
+      socketId: session.seats[seat],
+      view: toView(this.#catalog, this.#engine, state, seat),
+      events: toViewerEvents(events, seat),
+    }));
+  }
+
+  #seatOf(session: MatchSession, socketId: string): Seat {
+    if (session.mode === 'sandbox') {
+      if (session.seats[0] !== socketId) throw new IllegalIntentError('You are not a player in this match.');
+      return 0;
+    }
+    if (session.seats[0] === socketId) return 0;
+    if (session.seats[1] === socketId) return 1;
+    throw new IllegalIntentError('You are not a player in this match.');
+  }
+
+  #allocateRoomCode(): string {
+    for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
+      const code = normalizeRoomCode(this.#nextRoomCode());
+      if (code.length > 0 && !this.#roomsByCode.has(code)) return code;
+    }
+    throw new IllegalIntentError('Could not allocate a unique room code. Please try again.');
+  }
+
+  #newMatchId(): string {
+    const stamp = this.#now().toISOString().replace(/\D/g, '').slice(0, 14);
+    return `m-${stamp}-${randomInt(1000, 10000)}`;
   }
 
   #deck(name: string): number[] {

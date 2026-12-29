@@ -26,7 +26,7 @@ Skróty z metadanych: SDD (Spec-Driven Development) to praca „najpierw specyfi
 | Metoda HTTP | Ścieżka | Do czego służy | Odpowiedź (200 OK) | Stan |
 |---|---|---|---|---|
 | `GET` | `/health` | Sprawdza, czy serwer działa. | `{ "status": "ok" }` | Zaimplementowane |
-| `GET` | `/api/info` | Nazwa serwera i liczba trwających meczów w pamięci. | `{ "name": "Rejoltance", "activeMatches": 0 }` | Zaimplementowane |
+| `GET` | `/api/info` | Nazwa serwera oraz liczba trwających meczów i oczekujących pokojów w pamięci. | `{ "name": "Rejoltance", "activeMatches": 0, "waitingRooms": 0 }` | Zaimplementowane |
 | `GET` | `/api/cards` | Publiczne dane kart (130 kolekcjonerskich + 29 tokenów), bez opisu efektów DSL. | `CardInfo[]`: `id`, `name`, `type`, `cost`, `attack`, `health`, `description`, `keywords` | Zaimplementowane |
 | `GET` | `/api/decks` | Lista 4 gotowych talii startowych. | `{ "name": string, "cards": number[] }[]` | Zaimplementowane |
 | `POST` | `/api/auth/register`<br/>`/api/auth/login` | Rejestracja i logowanie graczy. Ustawia ciasteczko sesyjne `HttpOnly`. | Profil zalogowanego użytkownika | Planowane w Sprincie 2 (`E6-S02`) |
@@ -44,8 +44,8 @@ Typy zdarzeń są w `packages/contracts/src/protocol.ts`. Każde żądanie klien
 |---|---|---|---|---|
 | **`startSandbox`** | `{ deckA: string, deckB: string, seed?: number }` | `MatchView` (projekcja dla miejsca `0`) | Talii startowej nie ma w katalogu. | Zaimplementowane |
 | **`sendIntent`** | `{ matchId: string, intent: Intent }` | `MatchView` po wykonaniu ruchu | Intencja nie pasuje do schematu, mecz jest nieznany, gracz nie ma prawa do miejsca, ruch jest nielegalny albo reguła nie jest zaimplementowana. | Zaimplementowane |
-| **`createRoom`** | `{ deckName: string }` | `{ roomCode: string, matchId: string }` | Talia jest nieprawidłowa albo przekroczono limit pokojów. | Planowane (`E3-S01`) |
-| **`joinRoom`** | `{ roomCode: string, deckName: string }` | `MatchView` (projekcja dla miejsca `1`) | Kod pokoju nie istnieje albo pokój jest pełny. | Planowane (`E3-S01`) |
+| **`createRoom`** | `{ deckName: string }` | `{ roomCode: string, matchId: string }` | Talia jest nieprawidłowa albo przekroczono limit pokojów. | Zaimplementowane (`E3-S01`) |
+| **`joinRoom`** | `{ roomCode: string, deckName: string }` | `MatchView` (projekcja dla miejsca `1`) | Kod pokoju nie istnieje, pokój jest pełny, gracz próbuje dołączyć do własnego pokoju albo talia jest nieprawidłowa. | Zaimplementowane (`E3-S01`) |
 
 ### 3.2 Serwer → klient
 
