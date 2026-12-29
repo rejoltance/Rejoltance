@@ -43,10 +43,11 @@ export function shuffle<T>(state: RngState, items: readonly T[]): [items: T[], n
     rng = next;
     const current = result[i];
     const swap = result[j];
-    if (current !== undefined && swap !== undefined) {
-      result[i] = swap;
-      result[j] = current;
+    if (current === undefined || swap === undefined) {
+      throw new RangeError(`Shuffle index out of bounds: ${i}, ${j}`);
     }
+    result[i] = swap;
+    result[j] = current;
   }
   return [result, rng];
 }

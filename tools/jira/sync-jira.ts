@@ -233,9 +233,9 @@ async function connect(url: string): Promise<Setup | undefined> {
   const { data, keys } = base;
   const ctx: Context = {
     fields,
-    keyOf: (id) => (typeof keys[id] === 'string' ? (keys[id] as string) : undefined),
+    keyOf: (id) => (typeof keys[id] === 'string' ? keys[id] : undefined),
     login: (m) => data.member.find((x) => x.id === m)?.jira,
-    sprintIdOf: (s) => (typeof keys[s] === 'number' ? (keys[s] as number) : undefined),
+    sprintIdOf: (s) => (typeof keys[s] === 'number' ? keys[s] : undefined),
     sprintState: (id) => jiraSprints.get(id)?.state,
   };
   // Time tracking is settable only if it is on the edit screen; check one existing issue of the project.
@@ -515,7 +515,7 @@ if (isMain) {
       },
     });
     if (values.insecure) process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
-    const url = values.url!;
+    const url = values.url;
     if (values.pull) return pull(url);
     if (values.plan || values.push) return planOrPush(url, values.only, values.push);
     if (values.report) return report(url, values.sprint);

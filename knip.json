@@ -3,8 +3,7 @@
   "workspaces": {
     ".": {
       "entry": [
-        "tools/*.ts",
-        "tools/*/*.ts"
+        "tools/**/*.test.ts"
       ],
       "project": [
         "tools/**/*.ts"

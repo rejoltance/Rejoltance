@@ -13,17 +13,16 @@ import { parse } from 'smol-toml';
 import { readText, repoPath } from '../lib.ts';
 
 export const BACKLOG_DIR = repoPath('docs/03-dokumentacja-procesowa/02-backlog');
-export const SOURCE = `${BACKLOG_DIR}/backlog.toml`;
+const SOURCE = `${BACKLOG_DIR}/backlog.toml`;
 export const KEYS_FILE = `${BACKLOG_DIR}/jira-keys.json`;
 const SPECS_DIR = repoPath('openspec/specs');
 const RULES_INDEX = repoPath('docs/01-dokumentacja-systemowa/03-indeks-regul-r-nn.md');
 
-export const STORY_POINTS = [0.5, 1, 2, 3, 5, 8, 13];
-export const MAX_SUBTASK_MINUTES = 4 * 60;
-export const STATUSES = ['Do zrobienia', 'W toku', 'Gotowe'];
-export const ITEM_TYPES = ['Zadanie', 'Historyjka', 'Błąd w programie'];
-export const PRIORITY: Record<string, string> = { W0: 'Highest', W1: 'High', W2: 'Medium', W3: 'Low' };
-export const WAVE_NAME: Record<string, string> = { W0: 'fundament', W1: 'MVP (semestr 1)', W2: 'pełna gra (semestr 2)', W3: 'dodatki' };
+const STORY_POINTS = [0.5, 1, 2, 3, 5, 8, 13];
+const MAX_SUBTASK_MINUTES = 4 * 60;
+const STATUSES = ['Do zrobienia', 'W toku', 'Gotowe'];
+const ITEM_TYPES = ['Zadanie', 'Historyjka', 'Błąd w programie'];
+const PRIORITY: Record<string, string> = { W0: 'Highest', W1: 'High', W2: 'Medium', W3: 'Low' };
 export const SEMESTER_OF_WAVE: Record<string, number> = { W0: 1, W1: 1, W2: 2, W3: 2 };
 
 /** Hours as a number (1.5) or a Jira-like string ("2h 20m", "40m"). */
@@ -31,7 +30,7 @@ export type Hours = number | string;
 
 export interface Member { id: string; name: string; jira: string; role?: string }
 export interface Sprint { id: string; name?: string; start?: string; end?: string; goal?: string }
-export interface Task { title?: string; h?: Hours; who?: string }
+interface Task { title?: string; h?: Hours; who?: string }
 
 /** Fields shared by stories and items: who does it, how long, where and in what state. */
 interface Work {
@@ -42,13 +41,13 @@ export interface Story extends Work {
   id?: string; as_a?: string; i_want?: string; so_that?: string; acceptance?: string[]; wave?: string; rules?: string[];
   estimate_h?: Hours; push?: boolean;
 }
-export interface Epic { id?: string; name?: string; component?: string; description?: string; owner?: string; story?: Story[] }
-export interface Item extends Work { id?: string; type?: string; epic?: string; priority?: string; h?: Hours; use?: string }
-export interface Template extends Omit<Item, 'use'> { id?: string }
-export interface Meta { project_key?: string; jira_url?: string; jira_project?: string; jira_board?: number; team_size?: number; hours_per_person_week?: number }
+interface Epic { id?: string; name?: string; component?: string; description?: string; owner?: string; story?: Story[] }
+interface Item extends Work { id?: string; type?: string; epic?: string; priority?: string; h?: Hours; use?: string }
+interface Template extends Omit<Item, 'use'> { id?: string }
+interface Meta { project_key?: string; jira_url?: string; jira_project?: string; jira_board?: number; team_size?: number; hours_per_person_week?: number }
 export interface Backlog { meta: Meta; member: Member[]; sprint: Sprint[]; epic: Epic[]; item: Item[]; template: Template[] }
 
-export type IssueType = 'Epika' | 'Historyjka' | 'Zadanie' | 'Podzadanie' | 'Błąd w programie';
+type IssueType = 'Epika' | 'Historyjka' | 'Zadanie' | 'Podzadanie' | 'Błąd w programie';
 export interface Issue {
   id: string; type: IssueType; summary: string; description: string; labels: string[];
   parent?: string; epic?: string; epicName?: string; sprint?: string; sp?: number; minutes?: number;
@@ -100,7 +99,7 @@ const firstName = (member: Member): string => member.name.split(' ')[0];
 // ----------------------------------------------------------------------------------------- templates
 
 /** Item with the fields of its template filled in (the item's own fields win). */
-export function applyTemplate(item: Item, templates: Template[]): Item {
+function applyTemplate(item: Item, templates: Template[]): Item {
   if (!item.use) return item;
   const template = templates.find((t) => t.id === item.use);
   if (!template) return item;

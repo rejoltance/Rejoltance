@@ -1,5 +1,5 @@
 import { io, type Socket } from 'socket.io-client';
-import type { Ack, ClientToServerEvents, Intent, MatchView, ServerToClientEvents } from '@rejoltance/contracts';
+import type { Ack, CardInfo, ClientToServerEvents, Intent, MatchView, ServerToClientEvents } from '@rejoltance/contracts';
 
 /**
  * The only place that talks to the server (component catalogue: useMatch / transport).
@@ -27,4 +27,10 @@ export function createSocketTransport(url?: string): MatchTransport {
     sendIntent: (matchId, intent) =>
       new Promise((resolve, reject) => ready().emit('sendIntent', { matchId, intent }, (r) => (r.ok ? resolve(unwrap(r)) : reject(new Error(r.error))))),
   };
+}
+
+export async function fetchCardsFromApi(): Promise<CardInfo[]> {
+  const response = await fetch('/api/cards');
+  if (!response.ok) throw new Error(`GET /api/cards failed: ${response.status}`);
+  return response.json();
 }

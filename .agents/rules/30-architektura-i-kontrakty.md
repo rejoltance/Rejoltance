@@ -21,7 +21,7 @@ apps/web (React) ──(Socket.IO + REST, typy z contracts)──► apps/server
 - **`apps/server`:** REST (`/health`, `/api/*`), Socket.IO (`startSandbox`, `sendIntent`, `matchUpdated`), sesje meczów. Waliduje `Intent` schematem zod przed silnikiem.
 - **`apps/web`:** renderuje wyłącznie `MatchView` i wysyła `Intent`. Importuje tylko `@rejoltance/contracts`.
 
-Granice sprawdza ESLint (`no-restricted-imports`, `no-restricted-globals` w `eslint.config.js`) oraz test `tools/architecture.test.ts`.
+Granice sprawdza ESLint (`no-restricted-imports`, `no-restricted-globals`, `no-restricted-properties` w `eslint.config.js`) oraz test `tools/architecture.test.ts`.
 
 ## 2. Pięć zamrożonych kontraktów
 
@@ -35,7 +35,7 @@ Zmiana tych typów wymaga: (1) nowego **ADR**, (2) zmiany w `packages/contracts`
 
 ## 3. Warstwy wewnętrzne w `apps/web` i `apps/server`
 
-### Klient webowy (`apps/web/src/`)
+### Klient webowy (`apps/web/src/`) — *default-deny* dla sieci
 
 ```text
 features/ (ekrany i przepływy: LobbyScreen, MatchScreen)
@@ -43,13 +43,13 @@ features/ (ekrany i przepływy: LobbyScreen, MatchScreen)
    └──► components/ (czyste komponenty UI: propsy i callbacki)
 ```
 
-- **`net/`:** jedyne miejsce w froncie, które importuje `socket.io-client` lub wywołuje `fetch`. Eksportuje interfejs transportu (`MatchTransport`) i jego fabrykę (`createSocketTransport`).
-- **`state/`:** store Zustand tworzony fabryką (`createMatchStore(transport, fetchCards)`), żeby testy mogły wstrzykiwać sztuczny transport bez sieci.
-- **`features/`:** kontenery ekranów łączące `useMatchStore` z komponentami prezentacyjnymi i lokalnym stanem interakcji. Nie wywołują `fetch` ani nie importują `net/` bezpośrednio (pilnuje ESLint).
-- **`components/`:** czyste komponenty prezentacyjne. Dostają dane przez propsy i zgłaszają zdarzenia przez callbacki — **bez `useMatchStore`, bez `fetch`, bez `socket.io-client`** (pilnuje ESLint).
+- **`net/`:** jedyne miejsce w całym `apps/web/src/`, które może importować `socket.io-client` oraz wywoływać `fetch`, `window.fetch` i `globalThis.fetch` (w tym `fetchCardsFromApi`). Eksportuje interfejs transportu (`MatchTransport`) i jego fabrykę (`createSocketTransport`), żeby testy mogły wstrzykiwać sztuczny transport bez sieci.
+- **`state/`:** store Zustand tworzony fabryką (`createMatchStore(transport, fetchCards)`). Jedyna warstwa poza `net/`, która może importować z `net/` (nie wywołuje `fetch` bezpośrednio i nie importuje `components/` ani `features/`).
+- **`features/`:** kontenery ekranów łączące `useMatchStore` z komponentami prezentacyjnymi i lokalnym stanem interakcji. Bez `fetch` i bez importów z `net/`.
+- **`components/`:** czyste komponenty prezentacyjne. Dostają dane przez propsy i zgłaszają zdarzenia przez callbacki — **bez `useMatchStore`, bez `features/`, bez `net/`, bez `fetch` i `socket.io-client`**.
 
-### Serwer (`apps/server/src/`)
+### Serwer (`apps/server/src/`) — *default-deny* dla transportu
 
 - **Composition Root:** `buildServer(options)` w `app.ts` składa katalog, silnik, menedżer sesji, Fastify i Socket.IO — **bez globalnych singletonów**.
-- **Fabryki i klasy z jawnym wstrzykiwaniem zależności (DI):** logika sesji i przyszłych serwisów (`sessions.ts`, `services/`) otrzymuje zależności przez konstruktor/parametry (np. `catalog`, `engine`, zegar `now`), nie tworzy ich po cichu i **nie importuje `fastify` ani `socket.io`** (pilnuje ESLint).
+- **Fabryki i klasy z jawnym wstrzykiwaniem zależności (DI):** cały kod w `apps/server/src/` poza `app.ts` i `main.ts` (`sessions.ts`, `sessions/`, `services/` i kolejne moduły) otrzymuje zależności przez konstruktor/parametry (np. `catalog`, `engine`, zegar `now`) i **nie może importować `fastify` ani `socket.io`** (pilnuje ESLint).
 - **Cienkie handlery transportu:** zdarzenia Fastify i Socket.IO wyłącznie parsują wejście schematem zod, wołają serwis/sesję i mapują wynik lub błąd domenowy na odpowiedź `Ack`.

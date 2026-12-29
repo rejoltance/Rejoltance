@@ -27,10 +27,10 @@ npm run check   → openspec/md/agents/cards/backlog/jira/docs/unused passed -->
 - [ ] gałąź `typ/REJ-___-opis`, commity `REJ-___: …`, cel PR: `develop`
 - [ ] `npm run verify` i `npm run check` (w tym `knip`) są zielone w CI
 - [ ] testy dodane/zmienione (w tym negatywne przypadki brzegowe dla reguł i autoryzacji)
-- [ ] granice warstw zachowane (`components/` bez `useMatchStore`/`fetch`/Socket.IO; `sessions/`/`services/` bez Fastify/Socket.IO)
-- [ ] brak `any`, `@ts-ignore` i nieuzasadnionych obejść lintera (`eslint-disable` zawsze z powodem)
-- [ ] standard Reacta zachowany (brak reguł gry w UI, atomowe selektory Zustand, `<button type="button">` z `aria-label`, brak `dangerouslySetInnerHTML`)
-- [ ] mały, przeglądany PR (jeśli > 800 linii zmian — uzasadnij poniżej dlaczego nie dało się go podzielić)
+- [ ] granice warstw zachowane (`apps/web/src` poza `net/` bez sieci, `components/` bez `useMatchStore`/`features/`; `apps/server/src` poza `app.ts`/`main.ts` bez Fastify/Socket.IO)
+- [ ] brak `any`, `@ts-ignore`, podwójnych rzutowań `as unknown as T` i nieuzasadnionych obejść lintera (`eslint-disable` zawsze z powodem)
+- [ ] standard Reacta zachowany (brak reguł gry w UI, atomowe selektory Zustand, `<button type="button">` z `aria-label` dla przycisków ikonowych, brak `dangerouslySetInnerHTML`)
+- [ ] mały, przeglądany PR (jeśli > 800 linii zmian bez lockfile i `prototype/` — uzasadnij poniżej dlaczego nie dało się go podzielić)
 - [ ] `docs/01-dokumentacja-systemowa/03-indeks-regul-r-nn.md` zaktualizowany (jeśli zmieniła się gra)
 - [ ] README modułu / dokumentacja aktualna, czas zalogowany w Jirze (Log Work)
 - [ ] pracował agent AI? → opisz, który i w czym; kod przejrzał człowiek

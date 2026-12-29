@@ -180,15 +180,13 @@ export function startRound(state: MatchState, events: DomainEvent[]): MatchState
 /** R-14: empty deck → fatigue damage 1, 2, 3… (no reshuffle). R-13: full hand (8) → the drawn card goes to the discard pile. */
 export function draw(state: MatchState, seat: number, events: DomainEvent[]): MatchState {
   const player = playerOf(state, seat);
-  if (player.deck.length === 0) {
+  const cardId = player.deck[0];
+  if (cardId === undefined) {
     const amount = player.fatigueCounter + 1;
     state = withPlayer(state, seat, { ...player, fatigueCounter: amount, hp: player.hp - amount });
     events.push({ type: 'fatigueDamage', seat, amount });
     return checkDefeat(state, events);
   }
-
-  const cardId = player.deck[0];
-  if (cardId === undefined) return state;
   const deck = player.deck.slice(1);
   if (player.hand.length >= GameRules.HandLimit) {
     events.push({ type: 'cardBurned', seat, cardId });

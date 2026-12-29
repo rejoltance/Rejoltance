@@ -48,4 +48,4 @@ export function createCatalog(cards: readonly CardDefinition[], starterDecks: re
 }
 
 /** The catalogue generated from the prototype (packages/content/data). */
-export const loadCatalog = (): CardCatalog => createCatalog(cardsJson as CardDefinition[], decksJson as DeckDefinition[]);
+export const loadCatalog = (): CardCatalog => createCatalog(cardsJson as CardDefinition[], decksJson);
