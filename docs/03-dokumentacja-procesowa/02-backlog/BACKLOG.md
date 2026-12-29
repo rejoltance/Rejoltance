@@ -20,12 +20,13 @@ Godziny to szacunki (przydział czasu) razem z podzadaniami.
 
 | Sprint | Nazwa w Jirze | Daty | Cel | Zgłoszenia | SP | Godziny |
 |---|---|---|---|---|---|---|
-| S0 | Sprint 0 - Fundamenty projektu | 2026-10-27 – 2026-11-02 | Zespół ma wspólne repozytorium, zasady pracy i decyzje technologiczne. Powstaje też struktura dokumentacji SDD w Confluence | 15 | 17 | 70,33 |
-| S1 | Sprint 1 - Rozbudowa prototypu | 2026-11-03 – 2026-11-16 | Rozbudować przeglądarkowy prototyp gry do pełniejszych zasad, tak żeby mógł się stać kanonem reguł dla projektu. | 9 | 33 | 61,5 |
-| S2 | Sprint 2 - Prototyp jako kanon | 2026-11-17 – 2026-11-30 | Oprzeć repozytorium na nowym prototypie jako źródle zasad i przenieść całość na Node.js + TypeScript. Do tego pierwsza działająca funkcja gry: wybór kolejności i start rundy. | 16 | 17,5 | 40,75 |
+| S0 | Sprint 0 - Fundamenty projektu | 2026-10-27 – 2026-11-02 | Zespół ma wspólne repozytorium, zasady pracy i decyzje technologiczne. Powstaje też struktura dokumentacji SDD w Confluence | 12 | 8 | 50,33 |
+| S1 | Sprint 1 - Rozbudowa prototypu | 2026-11-03 – 2026-11-16 | Rozbudować przeglądarkowy prototyp gry do pełniejszych zasad, tak żeby mógł się stać kanonem reguł dla projektu. | 4 | 12 | 19,5 |
+| S2 | Sprint 2 - Prototyp jako kanon | 2026-11-17 – 2026-11-30 | Oprzeć repozytorium na nowym prototypie jako źródle zasad i przenieść całość na Node.js + TypeScript. Do tego pierwsza działająca funkcja gry: wybór kolejności i start rundy. | 15 | 12,5 | 28,75 |
 | S3 | Sprint 3 - Jira | 2026-12-12 – 2026-12-14 | Jira pokazuje faktyczną pracę zespołu: godziny ze spotkań i z Discorda są przeniesione, cały backlog jest w Jirze z punktami, a skrypt synchronizuje Jirę z repozytorium. | 5 | 7 | 4,5 |
+| S4 | Sprint 4 - Pokój na kod | 2026-12-29 – 2027-01-05 | Dwie osoby w dwóch przeglądarkach wchodzą do pokoju na kod, robią mulligan, wybierają kolejność i widzą rundę 1 na nowej planszy. | 14 | 45 | 102 |
 
-**Do zrobienia — semestr 1 (fale W0–W1):** 38 historyjek, 132 SP, 275 h.
+**Do zrobienia — semestr 1 (fale W0–W1):** 39 historyjek, 132 SP, 275 h.
 
 **Do zrobienia — semestr 2 (fale W2–W3):** 15 historyjek, 61 SP, 138 h.
 
@@ -68,6 +69,7 @@ Godziny to szacunki (przydział czasu) razem z podzadaniami.
 | s3-skrypt | Zadanie | Model backlogu i skrypt sync-jira | S3 | Gabriel | Gotowe | 3 | 1,5 |
 | s3-historia | Zadanie | Przeniesienie godzin S0–S2 i zamknięcie sprintów | S3 | Gabriel | Gotowe | 1 | 1 |
 | s3-dokumentacja | Zadanie | Instrukcja Jiry, skill agenta i PR | S3 | Gabriel | Gotowe | 0,5 | 0,5 |
+| spotkanie-5 | Zadanie | Spotkanie zespołu #5 (29.12) | S4 | cały zespół | — | — | 9 |
 
 ## E0 Fundamenty i proces
 
@@ -76,23 +78,23 @@ Godziny to szacunki (przydział czasu) razem z podzadaniami.
 | Story | Tytuł | Sprint | Status | Fala | SP | h | Reguły |
 |---|---|---|---|---|---|---|---|
 | E0-S01 | Konfiguracja narzędzi zespołu | backlog | Do zrobienia | W0 | 3 | 7 | — |
-| E0-S02 | Dokument Inicjujący Projekt (DIP) | S0 | Do zrobienia | W0 | 5 | 13 | — |
-| E0-S03 | Rada graczy testowych | S0 | Do zrobienia | W0 | 2 | 3 | — |
-| E0-S04 | Rozstrzygnięcie rozbieżności reguł D-01…D-20 | S0 | Do zrobienia | W0 | 2 | 4 | R-03, R-33, R-45, R-71 |
+| E0-S02 | Dokument Inicjujący Projekt (DIP) | S4 | Do zrobienia | W0 | 5 | 13 | — |
+| E0-S03 | Rada graczy testowych | S4 | Do zrobienia | W0 | 2 | 3 | — |
+| E0-S04 | Rozstrzygnięcie rozbieżności reguł D-01…D-20 | S4 | Do zrobienia | W0 | 2 | 4 | R-03, R-33, R-45, R-71 |
 | E0-S11 | Ceremonie Scrum — Sprint 1 *(poza Jirą)* | backlog | Do zrobienia | W0 | 2 | — | — |
 | E0-S12 | Ceremonie Scrum — Sprint 2 *(poza Jirą)* | backlog | Do zrobienia | W0 | 2 | — | — |
 | E0-S13 | Ceremonie Scrum — Sprint 3 | backlog | Do zrobienia | W0 | 2 | 4 | — |
-| E0-S14 | Ceremonie Scrum — Sprint 4 | backlog | Do zrobienia | W0 | 2 | 4 | — |
+| E0-S14 | Ceremonie Scrum — Sprint 4 | S4 | Do zrobienia | W0 | 2 | 4 | — |
 | E0-S15 | Ceremonie Scrum — Sprint 5 i podsumowanie semestru | backlog | Do zrobienia | W0 | 3 | 5 | — |
 
 ## E1 Silnik reguł (Kernel)
 
-Deterministyczne reguły gry: runda, kroki, walka, słowa kluczowe, śmierć. packages/engine, reguły R-0x…R-5x, R-7x. Właściciel: do przydzielenia (#9).
+Deterministyczne reguły gry: runda, kroki, walka, słowa kluczowe, śmierć. packages/engine, reguły R-0x…R-5x, R-7x. Właściciel: Gabriel Ostaszewski.
 
 | Story | Tytuł | Sprint | Status | Fala | SP | h | Reguły |
 |---|---|---|---|---|---|---|---|
 | E1-S01 | Wybór kolejności i start rundy | S2 | Gotowe | W1 | 3 | 2 | R-04, R-10, R-11 |
-| E1-S02 | Kroki rundy i zagrywanie jednostek | S2 | Do zrobienia | W1 | 5 | 12 | R-12, R-20, R-21 |
+| E1-S02 | Kroki rundy i zagrywanie jednostek | S4 | Do zrobienia | W1 | 5 | 12 | R-12, R-20, R-21 |
 | E1-S03 | Walka 4 linii i koniec meczu | backlog | Do zrobienia | W1 | 5 | 9 | R-30, R-32, R-33, R-50, R-70, R-71 |
 | E1-S07 | Kolejka wyzwalaczy z obrażeń i Bonus Attack | backlog | Do zrobienia | W1 | 3 | 6 | R-34, R-35 |
 | E1-S04 | Słowa kluczowe walki | backlog | Do zrobienia | W1 | 8 | 14 | R-15, R-40, R-41, R-42, R-43, R-44, R-45 |
@@ -102,11 +104,11 @@ Deterministyczne reguły gry: runda, kroki, walka, słowa kluczowe, śmierć. pa
 
 ## E2 Interpreter efektów kart (DSL)
 
-Karty jako dane: rejestr akcji, wyzwalacze, warunki, cele, koszt. packages/content + handlery w silniku, reguły R-2x, R-6x. Właściciel: do przydzielenia (#9).
+Karty jako dane: rejestr akcji, wyzwalacze, warunki, cele, koszt. packages/content + handlery w silniku, reguły R-2x, R-6x. Właściciel: Paweł Trochimczyk.
 
 | Story | Tytuł | Sprint | Status | Fala | SP | h | Reguły |
 |---|---|---|---|---|---|---|---|
-| E2-S01 | Rejestr akcji, wyzwalaczy i warunków | S1 | Do zrobienia | W1 | 5 | 9 | R-60, R-66, R-68 |
+| E2-S01 | Rejestr akcji, wyzwalaczy i warunków | S4 | Do zrobienia | W1 | 5 | 9 | R-60, R-66, R-68 |
 | E2-S02 | Wybór i walidacja celów | backlog | Do zrobienia | W1 | 5 | 9 | R-22, R-25 |
 | E2-S03 | Akcje obrażeń, leczenia i statystyk | backlog | Do zrobienia | W1 | 3 | 8 | R-48, R-61, R-62 |
 | E2-S04 | Akcje kart, stref i zasobu | backlog | Do zrobienia | W1 | 3 | 8 | R-13, R-63, R-65 |
@@ -118,12 +120,12 @@ Karty jako dane: rejestr akcji, wyzwalacze, warunki, cele, koszt. packages/conte
 
 ## E3 Serwer i sieć czasu rzeczywistego
 
-Pokoje PvP, Socket.IO, walidacja i autoryzacja, zdarzenia per gracz, reconnect, timer. apps/server, reguły R-7x, R-8x. Właściciel: do przydzielenia (#9).
+Pokoje PvP, Socket.IO, walidacja i autoryzacja, zdarzenia per gracz, reconnect, timer. apps/server, reguły R-7x, R-8x. Właściciel: Maciej Cyuńczyk.
 
 | Story | Tytuł | Sprint | Status | Fala | SP | h | Reguły |
 |---|---|---|---|---|---|---|---|
-| E3-S01 | Pokój PvP na kod / link | S1 | Do zrobienia | W1 | 5 | 9 | R-80, R-82 |
-| E3-S02 | Autoryzacja miejsca i walidacja intencji | backlog | Do zrobienia | W1 | 3 | 6 | R-81, R-82 |
+| E3-S01 | Pokój PvP na kod / link | S4 | Do zrobienia | W1 | 5 | 9 | R-80, R-82 |
+| E3-S02 | Autoryzacja miejsca i walidacja intencji | S4 | Do zrobienia | W1 | 3 | 6 | R-81, R-82 |
 | E3-S03 | Zdarzenia dla animacji per gracz | backlog | Do zrobienia | W1 | 3 | 6 | R-80 |
 | E3-S04 | Limit czasu tury | backlog | Do zrobienia | W1 | 3 | 6 | R-31 |
 | E3-S05 | Reconnect w 60 sekund | backlog | Do zrobienia | W2 | 5 | 10 | R-73 |
@@ -132,25 +134,26 @@ Pokoje PvP, Socket.IO, walidacja i autoryzacja, zdarzenia per gracz, reconnect, 
 
 ## E4 Klient web
 
-React + TypeScript: plansza, ręka, prompty, lobby, animacje, dźwięk. apps/web — renderuje MatchView, wysyła Intent. Właściciel: do przydzielenia (#9).
+React + TypeScript: plansza, ręka, prompty, lobby, animacje, dźwięk. apps/web — renderuje MatchView, wysyła Intent. Właściciel: Tomasz Golonko.
 
 | Story | Tytuł | Sprint | Status | Fala | SP | h | Reguły |
 |---|---|---|---|---|---|---|---|
-| E4-S01 | Plansza 4 linie i wachlarz ręki | S1 | Do zrobienia | W1 | 5 | 9 | R-80 |
+| E4-S01 | Plansza 4 linie i wachlarz ręki | S4 | Do zrobienia | W1 | 5 | 9 | R-80 |
 | E4-S02 | Zagrywanie kart z podświetleniem legalnych ruchów | backlog | Do zrobienia | W1 | 5 | 10 | R-20 |
-| E4-S03 | Prompty: mulligan, kolejność, wybór celu | backlog | Do zrobienia | W1 | 3 | 6 | R-03, R-04, R-84 |
-| E4-S07 | Lobby: utwórz pokój, dołącz kodem, wybierz talię | backlog | Do zrobienia | W1 | 3 | 6 | — |
+| E4-S03 | Prompty: mulligan i wybór kolejności | S4 | Do zrobienia | W1 | 2 | 3 | R-03, R-04, R-84 |
+| E4-S08 | Prompt wyboru celu | backlog | Do zrobienia | W1 | 1 | 3 | R-84 |
+| E4-S07 | Lobby: utwórz pokój, dołącz kodem, wybierz talię | S4 | Do zrobienia | W1 | 3 | 6 | — |
 | E4-S04 | Grafiki kart, glosariusz słów kluczowych, powiększenie | backlog | Do zrobienia | W2 | 3 | 8 | — |
 | E4-S05 | Animacje zdarzeń i dźwięki | backlog | Do zrobienia | W1 | 5 | 8 | — |
 | E4-S06 | Ekran końca meczu, poddanie, rewanż | backlog | Do zrobienia | W2 | 2 | 4 | — |
 
 ## E5 Bot AI i symulator
 
-Wyrocznia z prototypu, testy różnicowe, boty jako Policy na LegalActions, symulator headless, balans. Właściciel: do przydzielenia (#9).
+Wyrocznia z prototypu, testy różnicowe, boty jako Policy na LegalActions, symulator headless, balans. Właściciel: Adrian Kozłowski.
 
 | Story | Tytuł | Sprint | Status | Fala | SP | h | Reguły |
 |---|---|---|---|---|---|---|---|
-| E5-S01 | Wyrocznia: prototyp JS uruchamiany headless z seedem | S1 | Do zrobienia | W1 | 3 | 8 | R-83 |
+| E5-S01 | Wyrocznia: prototyp JS uruchamiany headless z seedem | S4 | Do zrobienia | W1 | 3 | 8 | R-83 |
 | E5-S02 | Testy różnicowe Kernel vs wyrocznia | backlog | Do zrobienia | W1 | 3 | 8 | R-83 |
 | E5-S03 | Bot losowy (Policy na LegalActions) | backlog | Do zrobienia | W1 | 3 | 6 | — |
 | E5-S04 | Symulator headless: N partii bot vs bot | backlog | Do zrobienia | W1 | 3 | 6 | R-54, R-83 |
@@ -160,11 +163,11 @@ Wyrocznia z prototypu, testy różnicowe, boty jako Policy na LegalActions, symu
 
 ## E6 Platforma: konta, talie, dane, wdrożenie
 
-CI/CD, testy E2E, konta, talie i deckbuilder, PostgreSQL, wdrożenie demo, dokumentacja (EU5/EU6), historia i replay. Właściciel: do przydzielenia (#9).
+CI/CD, testy E2E, konta, talie i deckbuilder, PostgreSQL, wdrożenie demo, dokumentacja (EU5/EU6), historia i replay. Właściciel: Dawid Janczyło.
 
 | Story | Tytuł | Sprint | Status | Fala | SP | h | Reguły |
 |---|---|---|---|---|---|---|---|
-| E6-S01 | CI na GitHubie i smoke test E2E | S1 | Do zrobienia | W0 | 3 | 7 | — |
+| E6-S01 | CI na GitHubie i smoke test E2E | S4 | Do zrobienia | W0 | 3 | 7 | — |
 | E6-S02 | Konta graczy — backend | backlog | Do zrobienia | W1 | 3 | 8 | — |
 | E6-S03 | PostgreSQL (kontener lokalny i na demo) | backlog | Do zrobienia | W1 | 3 | 6 | — |
 | E6-S09 | Ekran logowania i rejestracji | backlog | Do zrobienia | W1 | 2 | 4 | — |

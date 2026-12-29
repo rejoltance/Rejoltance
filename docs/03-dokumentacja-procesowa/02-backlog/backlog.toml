@@ -85,6 +85,13 @@ start = "2026-12-12"
 end = "2026-12-14"
 goal = "Jira pokazuje faktyczną pracę zespołu: godziny ze spotkań i z Discorda są przeniesione, cały backlog jest w Jirze z punktami, a skrypt synchronizuje Jirę z repozytorium."
 
+[[sprint]]
+id = "S4"
+name = "Sprint 4 - Pokój na kod"
+start = "2026-12-29"
+end = "2027-01-05"
+goal = "Dwie osoby w dwóch przeglądarkach wchodzą do pokoju na kod, robią mulligan, wybierają kolejność i widzą rundę 1 na nowej planszy."
+
 # Szablony: pola szablonu dostaje każdy item z use = "<id>" (pola itemu wygrywają).
 [[template]]
 id = "spotkanie"
@@ -157,29 +164,37 @@ acceptance = [
   "GIVEN gotowy DIP WHEN zespół go zatwierdzi THEN wersja v1.0 jest w Confluence z datą i podpisami",
 ]
 sp = 5
-sprint = "S0"
+sprint = "S4"
+who = "gabriel"
 wave = "W0"
 [[epic.story.task]]
 title = "Epik E1 w DIP (autor: właściciel E1)"
 h = 2
+who = "gabriel"
 [[epic.story.task]]
 title = "Epik E2 w DIP (autor: właściciel E2)"
 h = 2
+who = "pawel"
 [[epic.story.task]]
 title = "Epik E3 w DIP (autor: właściciel E3)"
 h = 2
+who = "maciej"
 [[epic.story.task]]
 title = "Epik E4 w DIP (autor: właściciel E4)"
 h = 2
+who = "tomasz"
 [[epic.story.task]]
 title = "Epik E5 w DIP (autor: właściciel E5)"
 h = 2
+who = "adrian"
 [[epic.story.task]]
 title = "Epik E6 w DIP (autor: właściciel E6)"
 h = 2
+who = "dawid"
 [[epic.story.task]]
 title = "Przegląd DIP, publikacja w Confluence"
 h = 1
+who = "dawid"
 
 [[epic.story]]
 id = "E0-S03"
@@ -191,14 +206,17 @@ acceptance = [
   "GIVEN lista 3 osób spoza zespołu WHEN kończy się sprint THEN co najmniej 2 z nich testują przyrost, a protokół trafia do Confluence",
 ]
 sp = 2
-sprint = "S0"
+sprint = "S4"
+who = "pawel"
 wave = "W0"
 [[epic.story.task]]
 title = "Zrekrutować 3 graczy testowych (koło naukowe / rok)"
 h = 2
+who = "pawel"
 [[epic.story.task]]
 title = "Szablon protokołu odbioru w Confluence"
 h = 1
+who = "pawel"
 
 [[epic.story]]
 id = "E0-S04"
@@ -211,15 +229,18 @@ acceptance = [
   "GIVEN decyzja inna niż zachowanie prototypu WHEN jest zapisana THEN odpowiednie wymaganie w openspec/specs zostało zaktualizowane",
 ]
 sp = 2
-sprint = "S0"
+sprint = "S4"
+who = "adrian"
 wave = "W0"
 rules = ["R-03", "R-33", "R-45", "R-71"]
 [[epic.story.task]]
 title = "Spotkanie decyzyjne: przegląd D-01…D-20 na prototypie"
 h = 2
+who = "adrian"
 [[epic.story.task]]
 title = "Aktualizacja openspec/specs i ROZBIEZNOSCI po decyzjach"
 h = 2
+who = "adrian"
 
 [[epic.story]]
 id = "E0-S11"
@@ -277,8 +298,25 @@ i_want = "przeprowadzić planning, daily, review i retro"
 so_that = "sprint był ocenialny (EU3–EU5)"
 acceptance = ["GIVEN koniec sprintu WHEN PO zamyka sprint THEN dokumentacja ceremonii i Burndown są w Confluence"]
 sp = 2
+sprint = "S4"
+who = "gabriel"
 wave = "W0"
-estimate_h = 4
+[[epic.story.task]]
+title = "Sprint Planning i cel sprintu"
+h = 1
+who = "gabriel"
+[[epic.story.task]]
+title = "Notatki z daily"
+h = 1
+who = "gabriel"
+[[epic.story.task]]
+title = "Sprint Review: protokół"
+h = 1
+who = "pawel"
+[[epic.story.task]]
+title = "Retrospektywa z tabelą: szacunek a faktyczny czas"
+h = 1
+who = "gabriel"
 
 [[epic.story]]
 id = "E0-S15"
@@ -296,7 +334,7 @@ estimate_h = 5
 id = "E1"
 name = "Silnik reguł (Kernel)"
 component = "Kernel"
-owner = "do przydzielenia (#9)"
+owner = "Gabriel Ostaszewski"
 description = "Deterministyczne reguły gry: runda, kroki, walka, słowa kluczowe, śmierć. packages/engine, reguły R-0x…R-5x, R-7x."
 
 [[epic.story]]
@@ -330,21 +368,26 @@ acceptance = [
   "GIVEN krok mieszany WHEN B kończy krok THEN aktywny jest A w kroku akcji",
 ]
 sp = 5
-sprint = "S2"
+sprint = "S4"
+who = "gabriel"
 wave = "W1"
 rules = ["R-12", "R-20", "R-21"]
 [[epic.story.task]]
-title = "Maszyna kroków: EndStepIntent, ActiveSeat, przejście do walki"
+title = "Maszyna kroków: EndStepIntent, ActiveSeat, przejście do następnej rundy"
 h = 3
+who = "gabriel"
 [[epic.story.task]]
 title = "LegalActions dla kroku: grywalne karty i wolne linie"
 h = 3
+who = "gabriel"
 [[epic.story.task]]
 title = "PlayCardIntent dla jednostek: koszt, slot, buff globalny, OnPlayed (zdarzenie)"
 h = 4
+who = "gabriel"
 [[epic.story.task]]
 title = "Testy R12_*, R20_*, R21_*"
 h = 2
+who = "gabriel"
 
 [[epic.story]]
 id = "E1-S03"
@@ -438,7 +481,7 @@ estimate_h = 8
 id = "E2"
 name = "Interpreter efektów kart (DSL)"
 component = "Content"
-owner = "do przydzielenia (#9)"
+owner = "Paweł Trochimczyk"
 description = "Karty jako dane: rejestr akcji, wyzwalacze, warunki, cele, koszt. packages/content + handlery w silniku, reguły R-2x, R-6x."
 
 [[epic.story]]
@@ -452,21 +495,26 @@ acceptance = [
   "GIVEN akcja bez zarejestrowanego handlera WHEN efekt się uruchamia THEN rzucany jest wyjątek z nazwą akcji",
 ]
 sp = 5
-sprint = "S1"
+sprint = "S4"
+who = "pawel"
 wave = "W1"
 rules = ["R-60", "R-66", "R-68"]
 [[epic.story.task]]
 title = "Projekt IActionHandler + rejestr (szkic ADR jeśli zmienia kontrakt)"
 h = 3
+who = "pawel"
 [[epic.story.task]]
 title = "Dyspozytor wyzwalaczy (strefy Board/Hand, Choice)"
 h = 2
+who = "pawel"
 [[epic.story.task]]
 title = "Ewaluator warunków And/Or/Not/IsSelf/IsSubtype/IsStatus/IsEnemy/IsFriendly/HasSubtypeOnBoard"
 h = 2
+who = "pawel"
 [[epic.story.task]]
 title = "Testy R60_*, R66_*, R68_*"
 h = 2
+who = "pawel"
 
 [[epic.story]]
 id = "E2-S02"
@@ -589,7 +637,7 @@ estimate_h = 20
 id = "E3"
 name = "Serwer i sieć czasu rzeczywistego"
 component = "Server"
-owner = "do przydzielenia (#9)"
+owner = "Maciej Cyuńczyk"
 description = "Pokoje PvP, Socket.IO, walidacja i autoryzacja, zdarzenia per gracz, reconnect, timer. apps/server, reguły R-7x, R-8x."
 
 [[epic.story]]
@@ -604,18 +652,22 @@ acceptance = [
   "GIVEN gracz 0 wykona ruch WHEN serwer go przetworzy THEN obaj gracze dostają MatchUpdated ze swoją projekcją",
 ]
 sp = 5
-sprint = "S1"
+sprint = "S4"
+who = "maciej"
 wave = "W1"
 rules = ["R-80", "R-82"]
 [[epic.story.task]]
 title = "Model pokoju: kod 5 znaków, dwa miejsca, przypisanie połączeń"
 h = 3
+who = "maciej"
 [[epic.story.task]]
 title = "Socket.IO: createRoom/joinRoom, wysyłka matchUpdated per miejsce (pokoje Socket.IO)"
 h = 3
+who = "maciej"
 [[epic.story.task]]
 title = "Testy z dwoma klientami Socket.IO"
 h = 3
+who = "maciej"
 
 [[epic.story]]
 id = "E3-S02"
@@ -628,14 +680,18 @@ acceptance = [
   "GIVEN gracz 1 WHEN wysyła intencję w kroku gracza 0 THEN intencja jest odrzucona",
 ]
 sp = 3
+sprint = "S4"
+who = "maciej"
 wave = "W1"
 rules = ["R-81", "R-82"]
 [[epic.story.task]]
 title = "Mapowanie połączenie → miejsce; odrzucanie cudzych intencji"
 h = 3
+who = "maciej"
 [[epic.story.task]]
 title = "Testy negatywne hubu (cudzy mecz, cudza tura, zły matchId)"
 h = 3
+who = "maciej"
 
 [[epic.story]]
 id = "E3-S03"
@@ -703,7 +759,7 @@ estimate_h = 10
 id = "E4"
 name = "Klient web"
 component = "Web"
-owner = "do przydzielenia (#9)"
+owner = "Tomasz Golonko"
 description = "React + TypeScript: plansza, ręka, prompty, lobby, animacje, dźwięk. apps/web — renderuje MatchView, wysyła Intent."
 
 [[epic.story]]
@@ -717,21 +773,26 @@ acceptance = [
   "GIVEN ręka przeciwnika WHEN patrzę na jego stronę THEN widzę tylko rewersy w liczbie handCount",
 ]
 sp = 5
-sprint = "S1"
+sprint = "S4"
+who = "tomasz"
 wave = "W1"
 rules = ["R-80"]
 [[epic.story.task]]
 title = "Komponenty Board / Lane / Slot (CSS grid, referencja: prototype/game/style.css)"
 h = 3
+who = "tomasz"
 [[epic.story.task]]
 title = "Komponent Card + wachlarz ręki + rewersy przeciwnika"
 h = 3
+who = "tomasz"
 [[epic.story.task]]
 title = "HeroBar: HP, kropelki Blood, faza i runda"
 h = 1
+who = "tomasz"
 [[epic.story.task]]
 title = "Testy komponentów na match-view.sample.json"
 h = 2
+who = "tomasz"
 
 [[epic.story]]
 id = "E4-S02"
@@ -761,18 +822,34 @@ h = 2
 
 [[epic.story]]
 id = "E4-S03"
-title = "Prompty: mulligan, kolejność, wybór celu"
+title = "Prompty: mulligan i wybór kolejności"
 as_a = "gracz"
 i_want = "odpowiadać na pytania gry w czytelnych oknach"
-so_that = "przejść cały mecz bez konsoli"
+so_that = "zacząć mecz bez konsoli"
 acceptance = [
   "GIVEN pending typu mulligan WHEN zaznaczę 2 karty i zatwierdzę THEN wysyłany jest MulliganIntent z ich id",
-  "GIVEN pending wyboru celu WHEN kliknę podświetloną jednostkę THEN wysyłany jest AnswerPendingIntent",
+  "GIVEN pending wyboru kolejności WHEN wybiorę, czy zaczynam THEN wysyłany jest ChooseOrderIntent z moją decyzją",
 ]
-sp = 3
+sp = 2
+sprint = "S4"
+who = "tomasz"
 wave = "W1"
 rules = ["R-03", "R-04", "R-84"]
-estimate_h = 6
+estimate_h = 3
+
+[[epic.story]]
+id = "E4-S08"
+title = "Prompt wyboru celu"
+as_a = "gracz"
+i_want = "wskazać cel efektu kliknięciem podświetlonej jednostki"
+so_that = "decydować o efektach kart bez konsoli"
+acceptance = [
+  "GIVEN pending wyboru celu WHEN kliknę podświetloną jednostkę THEN wysyłany jest AnswerPendingIntent",
+]
+sp = 1
+wave = "W1"
+rules = ["R-84"]
+estimate_h = 3
 
 [[epic.story]]
 id = "E4-S07"
@@ -785,6 +862,8 @@ acceptance = [
   "GIVEN link z kodem pokoju WHEN go otworzę THEN kod jest wpisany automatycznie",
 ]
 sp = 3
+sprint = "S4"
+who = "dawid"
 wave = "W1"
 estimate_h = 6
 
@@ -826,7 +905,7 @@ estimate_h = 4
 id = "E5"
 name = "Bot AI i symulator"
 component = "AI"
-owner = "do przydzielenia (#9)"
+owner = "Adrian Kozłowski"
 description = "Wyrocznia z prototypu, testy różnicowe, boty jako Policy na LegalActions, symulator headless, balans."
 
 [[epic.story]]
@@ -840,18 +919,22 @@ acceptance = [
   "GIVEN ten sam seed WHEN uruchamiam dwa razy THEN wyniki są identyczne",
 ]
 sp = 3
-sprint = "S1"
+sprint = "S4"
+who = "adrian"
 wave = "W1"
 rules = ["R-83"]
 [[epic.story.task]]
 title = "Harness Node: załadowanie cards.js + engine.js bez DOM"
 h = 3
+who = "adrian"
 [[epic.story.task]]
 title = "Podmiana Math.random na seedowany generator, zapis stanu do JSON"
 h = 3
+who = "adrian"
 [[epic.story.task]]
 title = "Skrypt npm + README w tools/oracle"
 h = 2
+who = "adrian"
 
 [[epic.story]]
 id = "E5-S02"
@@ -934,7 +1017,7 @@ estimate_h = 6
 id = "E6"
 name = "Platforma: konta, talie, dane, wdrożenie"
 component = "Platform"
-owner = "do przydzielenia (#9)"
+owner = "Dawid Janczyło"
 description = "CI/CD, testy E2E, konta, talie i deckbuilder, PostgreSQL, wdrożenie demo, dokumentacja (EU5/EU6), historia i replay."
 
 [[epic.story]]
@@ -948,7 +1031,8 @@ acceptance = [
   "GIVEN uruchomiony AppHost WHEN Playwright otwiera klienta THEN startuje sandbox i wykonuje mulligan",
 ]
 sp = 3
-sprint = "S1"
+sprint = "S4"
+who = "dawid"
 wave = "W0"
 [[epic.story.task]]
 title = "Pierwsze uruchomienie CI na GitHubie i poprawki"
@@ -956,9 +1040,11 @@ h = 2
 [[epic.story.task]]
 title = "Playwright: projekt testów E2E i scenariusz sandbox + mulligan"
 h = 3
+who = "dawid"
 [[epic.story.task]]
 title = "Job E2E w CI z artefaktem (trace)"
 h = 2
+who = "dawid"
 
 [[epic.story]]
 id = "E6-S02"
@@ -1476,3 +1562,13 @@ h = 0.5
 status = "Gotowe"
 date = "2026-12-12"
 desc = "Instrukcja pracy z Jirą, nowy opis skilla rj-backlog-to-jira i Pull Request z całą zmianą."
+
+# ---------------------------------------------------------------- Sprint 4
+[[item]]
+id = "spotkanie-5"
+use = "spotkanie"
+title = "Spotkanie zespołu #5 (29.12)"
+sprint = "S4"
+date = "2026-12-29"
+team = "all"
+h_each = 1.5

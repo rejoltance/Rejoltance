@@ -16,13 +16,13 @@ Kolumna „Decyzja” pokazuje stan: `?` oznacza, że czekamy na decyzję zespo�
 
 | # | Typ | Temat | Prototyp JS (`engine.js`) | Stara specyfikacja | Propozycja | Reguła | Decyzja |
 |---|---|---|---|---|---|---|---|
-| D-01 | B | Jednoczesna śmierć bohaterów | wynik zależy od kolejności sprawdzania: w `chk` przy remisie wygrywa gracz 1; w walce wygrywa ten, kto uderzył pierwszy (gracz 0) | brak | **remis** (w szkielecie już tak) | R-71 | ? |
+| D-01 | B | Jednoczesna śmierć bohaterów | **obecny prototyp** (`prototype/game`, `chk`): remis, gdy obaj bohaterowie mają HP ≤ 0. Dawny v11: wynik zależał od kolejności sprawdzania (w `chk` wygrywał gracz 1, w walce ten, kto uderzył pierwszy) | brak | **remis** (silnik już tak działa) | R-71 | **remis**, jak w obecnym prototypie (zespół, 2026-12-29) |
 | D-02 | R | Mulligan | dowolna liczba; zamienniki z góry, odrzucone wracają, talia tasowana | odrzucone na dno, bez tasowania | zostawić JS (zaimplementowane) | R-03 | ? |
 | D-03 | R | Breakthrough | po trafieniu jednostki bohater dostaje **pełny** atak (komentarz w kodzie mówi „nadwyżka”) | brak słowa kluczowego | do decyzji: pełny vs nadwyżka | R-45 | ? |
 | D-04 | B | Powrót do ręki przy pełnej ręce | karta znika z gry | — | jak przy Unkillable: na stos odrzuconych | R-53 | ? |
 | D-05 | B | Walidacja celów | brak: gość może wskazać jednostkę wroga do poświęcenia; zły indeks wyboru rzuca wyjątek po zapłaceniu kosztu | — | serwer zawsze waliduje przed zmianą stanu | R-25, R-82 | błąd |
 | D-06 | B | Brak wybranego celu | `TargetEnemyUnit` bez wyboru → przeciwnik naprzeciw lub **losowy** wróg | — | `PendingInteraction` albo błąd | R-84 | błąd |
-| D-07 | R | Naziemny atakujący vs latający obrońca | uderzenie idzie w **bohatera** (liczy się tylko „ten sam status Flying”) | uderzenie trafia jednostkę („Flying nie chroni przed naziemnymi”) | do decyzji — duży wpływ na balans | R-33 | ? |
+| D-07 | R | Naziemny atakujący vs latający obrońca | uderzenie idzie w **bohatera** (liczy się „ten sam status Flying”). Wyjątek w obecnym prototypie (`engage`): jeśli naziemna z tej pary ma `AntiAirborne` i nie jest wyciszona, jednostki trafiają siebie nawzajem | uderzenie trafia jednostkę („Flying nie chroni przed naziemnymi”) | jak w obecnym prototypie, razem z wyjątkiem `AntiAirborne` | R-33 | **bohater**, wyjątek `AntiAirborne` (zespół, 2026-12-29) |
 | D-08 | R | Pancerz a Burning | Armored redukuje obrażenia od Burning | Armored **nie** redukuje Burning | do decyzji | R-15, R-40 | ? |
 | D-09 | R | BurnSource a efekty | Burning nakładany przy każdych obrażeniach od jednostki (także efektami) | tylko przy bezpośrednich uderzeniach | do decyzji | R-43 | ? |
 | D-10 | R | Kolejność efektów przed walką | zawsze gracz 0, potem 1 | gracz A (rozpoczynający), potem B | specyfikacja (A, potem B) — sprawiedliwsze | R-31 | ? |
