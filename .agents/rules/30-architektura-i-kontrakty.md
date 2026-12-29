@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Granice pakietów (web -> contracts; server -> engine -> content -> contracts), czystość silnika i ochrona 5 zamrożonych kontraktów."
+description: "Granice pakietów (web -> contracts; server -> engine -> content -> contracts), warstwy wewnętrzne w apps/web i apps/server, czystość silnika i ochrona 5 zamrożonych kontraktów."
 ---
 
 # 30. Architektura i ochrona kontraktów
@@ -32,3 +32,24 @@ Granice sprawdza ESLint (`no-restricted-imports`, `no-restricted-globals` w `esl
 5. `DomainEvent` — fakt wyemitowany przy rozstrzyganiu intencji (animacje, dziennik).
 
 Zmiana tych typów wymaga: (1) nowego **ADR**, (2) zmiany w `packages/contracts` (serwer i klient dostają ją automatycznie, `tsc` pokaże miejsca do poprawy) oraz (3) odświeżenia próbki `UPDATE_CONTRACT_SAMPLES=1 npm test`.
+
+## 3. Warstwy wewnętrzne w `apps/web` i `apps/server`
+
+### Klient webowy (`apps/web/src/`)
+
+```text
+features/ (ekrany i przepływy: LobbyScreen, MatchScreen)
+   ├──► state/      (store Zustand: matchStore.ts) ──► net/ (adapter Socket.IO + REST)
+   └──► components/ (czyste komponenty UI: propsy i callbacki)
+```
+
+- **`net/`:** jedyne miejsce w froncie, które importuje `socket.io-client` lub wywołuje `fetch`. Eksportuje interfejs transportu (`MatchTransport`) i jego fabrykę (`createSocketTransport`).
+- **`state/`:** store Zustand tworzony fabryką (`createMatchStore(transport, fetchCards)`), żeby testy mogły wstrzykiwać sztuczny transport bez sieci.
+- **`features/`:** kontenery ekranów łączące `useMatchStore` z komponentami prezentacyjnymi i lokalnym stanem interakcji. Nie wywołują `fetch` ani nie importują `net/` bezpośrednio (pilnuje ESLint).
+- **`components/`:** czyste komponenty prezentacyjne. Dostają dane przez propsy i zgłaszają zdarzenia przez callbacki — **bez `useMatchStore`, bez `fetch`, bez `socket.io-client`** (pilnuje ESLint).
+
+### Serwer (`apps/server/src/`)
+
+- **Composition Root:** `buildServer(options)` w `app.ts` składa katalog, silnik, menedżer sesji, Fastify i Socket.IO — **bez globalnych singletonów**.
+- **Fabryki i klasy z jawnym wstrzykiwaniem zależności (DI):** logika sesji i przyszłych serwisów (`sessions.ts`, `services/`) otrzymuje zależności przez konstruktor/parametry (np. `catalog`, `engine`, zegar `now`), nie tworzy ich po cichu i **nie importuje `fastify` ani `socket.io`** (pilnuje ESLint).
+- **Cienkie handlery transportu:** zdarzenia Fastify i Socket.IO wyłącznie parsują wejście schematem zod, wołają serwis/sesję i mapują wynik lub błąd domenowy na odpowiedź `Ack`.

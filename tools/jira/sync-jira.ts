@@ -141,13 +141,17 @@ class JiraClient extends AtlassianClient {
 
   async fieldIds(): Promise<FieldIds> {
     const all = await this.request<{ id: string; name: string }[]>('GET', '/rest/api/2/field');
-    const ids = {} as FieldIds;
-    for (const [k, name] of Object.entries(FIELD_NAMES) as [keyof FieldIds, string][]) {
+    const find = (name: string) => {
       const field = all.find((f) => f.name === name);
       if (!field) throw new Error(`Jira has no field '${name}'`);
-      ids[k] = field.id;
-    }
-    return ids;
+      return field.id;
+    };
+    return {
+      sp: find(FIELD_NAMES.sp),
+      epicLink: find(FIELD_NAMES.epicLink),
+      epicName: find(FIELD_NAMES.epicName),
+      sprint: find(FIELD_NAMES.sprint),
+    };
   }
 
   async sprints(board: number): Promise<Map<number, JiraSprint>> {

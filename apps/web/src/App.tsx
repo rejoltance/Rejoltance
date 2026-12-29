@@ -3,10 +3,16 @@ import './App.css';
 import { useMatchStore } from './state/matchStore';
 import { Board } from './components/Board';
 
-const DECKS = ['OG C.', 'OG P.', 'OG B.', 'OG. M'];
+const DECKS = ['OG C.', 'OG P.', 'OG B.', 'OG. M'] as const;
 
 export default function App() {
-  const { view, error, busy, loadCards, startSandbox, send } = useMatchStore();
+  const view = useMatchStore((s) => s.view);
+  const cards = useMatchStore((s) => s.cards);
+  const error = useMatchStore((s) => s.error);
+  const busy = useMatchStore((s) => s.busy);
+  const loadCards = useMatchStore((s) => s.loadCards);
+  const startSandbox = useMatchStore((s) => s.startSandbox);
+  const send = useMatchStore((s) => s.send);
 
   useEffect(() => {
     void loadCards();
@@ -16,11 +22,11 @@ export default function App() {
     <main className="app">
       <header>
         <h1>RE:JOLTANCE</h1>
-        <p className="muted">Szkielet: sandbox meczu przez SignalR. Reguły gry powstają w backlogu (E1).</p>
+        <p className="muted">Szkielet: sandbox meczu przez Socket.IO. Reguły gry powstają w backlogu (E1).</p>
       </header>
 
       {!view && (
-        <button disabled={busy} onClick={() => void startSandbox(DECKS[0], DECKS[1])}>
+        <button type="button" disabled={busy} onClick={() => void startSandbox(DECKS[0], DECKS[1])}>
           Start sandbox match
         </button>
       )}
@@ -29,14 +35,14 @@ export default function App() {
 
       {view && (
         <>
-          <Board view={view} />
+          <Board view={view} cards={cards} />
           <div className="actions">
             {view.pending?.kind === 'mulligan' && (
-              <button disabled={busy} onClick={() => void send({ type: 'mulligan', cardInstanceIds: [] })}>
+              <button type="button" disabled={busy} onClick={() => void send({ type: 'mulligan', cardInstanceIds: [] })}>
                 Keep hand (mulligan 0)
               </button>
             )}
-            <button disabled={busy} onClick={() => void send({ type: 'endStep' })}>
+            <button type="button" disabled={busy} onClick={() => void send({ type: 'endStep' })}>
               End step (not implemented yet)
             </button>
           </div>

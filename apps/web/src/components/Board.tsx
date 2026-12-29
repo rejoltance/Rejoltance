@@ -1,9 +1,14 @@
-import type { MatchView, UnitView } from '@rejoltance/contracts';
-import { useMatchStore } from '../state/matchStore';
+import type { CardInfo, MatchView, UnitView } from '@rejoltance/contracts';
 
-/** Renders a MatchView. Never decides legality — it only shows what the server sent. */
-export function Board({ view }: { view: MatchView }) {
-  const cards = useMatchStore((s) => s.cards);
+const LANE_INDICES = [0, 1, 2, 3] as const;
+
+export interface BoardProps {
+  view: MatchView;
+  cards?: Record<number, CardInfo>;
+}
+
+/** Pure presentational view of a MatchView. Never reads the store or decides legality. */
+export function Board({ view, cards = {} }: BoardProps) {
   const name = (id: number) => cards[id]?.name ?? `#${id}`;
 
   return (
@@ -32,11 +37,14 @@ export function Board({ view }: { view: MatchView }) {
 function Lanes({ units, name }: { units: (UnitView | null)[]; name: (id: number) => string }) {
   return (
     <div className="lanes">
-      {units.map((u, lane) => (
-        <div key={lane} className="slot">
-          {u ? `${name(u.cardId)} ${u.attack}/${u.health}` : `lane ${lane}`}
-        </div>
-      ))}
+      {LANE_INDICES.map((lane) => {
+        const unit = units[lane] ?? null;
+        return (
+          <div key={`lane-${lane}`} className="slot">
+            {unit ? `${name(unit.cardId)} ${unit.attack}/${unit.health}` : `lane ${lane}`}
+          </div>
+        );
+      })}
     </div>
   );
 }

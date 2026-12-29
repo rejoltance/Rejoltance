@@ -46,3 +46,18 @@ jobs:
             echo "::error::PR title must look like 'REJ-123: add fatigue damage'"
             exit 1
           fi
+      - name: Warn on oversized PR (> 800 changed lines)
+        env:
+          ADDITIONS: ${{ github.event.pull_request.additions }}
+          DELETIONS: ${{ github.event.pull_request.deletions }}
+          HEAD: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          # Sprint-closing PR develop -> main and Dependabot updates are exempt.
+          if [ "$HEAD" = "develop" ] && [ "$BASE" = "main" ]; then exit 0; fi
+          if [ "$AUTHOR" = "dependabot[bot]" ]; then exit 0; fi
+          TOTAL=$((ADDITIONS + DELETIONS))
+          if [ "$TOTAL" -gt 800 ]; then
+            echo "::warning::This PR changes $TOTAL lines (+$ADDITIONS / -$DELETIONS). Consider splitting PRs over 800 lines so review stays effective."
+          fi
