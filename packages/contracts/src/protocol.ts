@@ -1,5 +1,6 @@
+import { z } from 'zod';
 import type { DomainEvent } from './events.ts';
-import type { Intent } from './intents.ts';
+import { IntentSchema } from './intents.ts';
 import type { MatchView } from './view.ts';
 
 // Real-time protocol (Socket.IO). Typed on both ends: the server and the client import these interfaces,
@@ -8,19 +9,48 @@ import type { MatchView } from './view.ts';
 /** Every request is answered through an acknowledgement callback. */
 export type Ack<T> = { ok: true; value: T } | { ok: false; error: string };
 
-export interface StartSandboxRequest {
-  deckA: string;
-  deckB: string;
-  seed?: number;
-}
+export const StartSandboxRequestSchema = z
+  .object({
+    deckA: z.string().min(1),
+    deckB: z.string().min(1),
+    seed: z.number().int().nonnegative().optional(),
+  })
+  .strict();
 
-export interface SendIntentRequest {
+export const CreateRoomRequestSchema = z
+  .object({
+    deckName: z.string().min(1),
+  })
+  .strict();
+
+export const JoinRoomRequestSchema = z
+  .object({
+    roomCode: z.string().trim().min(1),
+    deckName: z.string().min(1),
+  })
+  .strict();
+
+export const SendIntentRequestSchema = z
+  .object({
+    matchId: z.string().min(1),
+    intent: IntentSchema,
+  })
+  .strict();
+
+export type StartSandboxRequest = z.infer<typeof StartSandboxRequestSchema>;
+export type CreateRoomRequest = z.infer<typeof CreateRoomRequestSchema>;
+export type JoinRoomRequest = z.infer<typeof JoinRoomRequestSchema>;
+export type SendIntentRequest = z.infer<typeof SendIntentRequestSchema>;
+
+export interface CreateRoomResponse {
+  roomCode: string;
   matchId: string;
-  intent: Intent;
 }
 
 export interface ClientToServerEvents {
   startSandbox(request: StartSandboxRequest, ack: (result: Ack<MatchView>) => void): void;
+  createRoom(request: CreateRoomRequest, ack: (result: Ack<CreateRoomResponse>) => void): void;
+  joinRoom(request: JoinRoomRequest, ack: (result: Ack<MatchView>) => void): void;
   sendIntent(request: SendIntentRequest, ack: (result: Ack<MatchView>) => void): void;
 }
 
