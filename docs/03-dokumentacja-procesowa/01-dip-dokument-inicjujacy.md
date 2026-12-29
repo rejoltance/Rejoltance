@@ -16,7 +16,7 @@
 | Data zatwierdzenia | ⟨RRRR-MM-DD⟩ |
 | Prowadzący / Scrum Master | ⟨tytuł, imię i nazwisko⟩ |
 | Repozytorium | <https://github.com/rejoltance/Rejoltance> (mirror: Bitbucket PB — ADR-0002) |
-| Skład zespołu | 1. ⟨imię⟩ — E1 · 2. ⟨imię⟩ — E2 · 3. ⟨imię⟩ — E3 · 4. ⟨imię⟩ — E4 · 5. ⟨imię⟩ — E5 · 6. ⟨imię⟩ — E6 |
+| Skład zespołu | 1. Gabriel Ostaszewski — E1 · 2. Paweł Trochimczyk — E2 · 3. Maciej Cyuńczyk — E3 · 4. Tomasz Golonko — E4 · 5. Adrian Kozłowski — E5 · 6. Dawid Janczyło — E6 |
 
 ## 1. Wstęp, kontekst i cele
 
@@ -87,7 +87,7 @@ apps/web (React/TS)  ── Intent ──►  apps/server (Socket.IO, sesje, API
 
 ### Epik 1: Silnik reguł (Kernel)
 
-- **Autor (EU1):** ⟨student 1⟩ · **Klucz Jira:** ⟨REJ-…⟩ · **Moduł:** `packages/engine`
+- **Autor (EU1):** Gabriel Ostaszewski · **Klucz Jira:** ⟨REJ-…⟩ · **Moduł:** `packages/engine`
 - **Zakres:** runda i kroki, zagrywanie jednostek, walka 4 linii, słowa kluczowe, ochrony przed śmiercią, koniec meczu (R-0x…R-5x, R-7x).
 - **Historyjki:**
   - `E1-S01` Jako gracz chcę po mulliganie zdecydować, czy zaczynam, i rozpocząć rundę 1, aby mecz przeszedł do gry.
@@ -99,7 +99,7 @@ apps/web (React/TS)  ── Intent ──►  apps/server (Socket.IO, sesje, API
 
 ### Epik 2: Interpreter efektów kart (DSL)
 
-- **Autor (EU1):** ⟨student 2⟩ · **Klucz Jira:** ⟨REJ-…⟩ · **Moduł:** `packages/content` + handlery efektów
+- **Autor (EU1):** Paweł Trochimczyk · **Klucz Jira:** ⟨REJ-…⟩ · **Moduł:** `packages/content` + handlery efektów
 - **Zakres:** rejestr akcji, wyzwalacze, warunki, wybór i walidacja celów, koszt, talia MVP (Minimum Viable Product, najmniejsza grywalna wersja) z 12 kart (R-2x, R-6x).
 - **Historyjki:**
   - `E2-S01` Jako twórca kart chcę, żeby efekt był wykonywany z danych przez rejestr handlerów, aby nowa karta nie wymagała zmiany silnika.
@@ -111,7 +111,7 @@ apps/web (React/TS)  ── Intent ──►  apps/server (Socket.IO, sesje, API
 
 ### Epik 3: Serwer i sieć czasu rzeczywistego
 
-- **Autor (EU1):** ⟨student 3⟩ · **Klucz Jira:** ⟨REJ-…⟩ · **Moduł:** `apps/server`
+- **Autor (EU1):** Maciej Cyuńczyk · **Klucz Jira:** ⟨REJ-…⟩ · **Moduł:** `apps/server`
 - **Zakres:** pokoje PvP, Socket.IO, autoryzacja miejsca, zdarzenia per gracz, limit czasu tury, ochrona serwera (R-7x, R-8x).
 - **Historyjki:**
   - `E3-S01` Jako gracz chcę utworzyć pokój i wysłać koledze kod, aby zagrać w dwóch przeglądarkach.
@@ -123,7 +123,7 @@ apps/web (React/TS)  ── Intent ──►  apps/server (Socket.IO, sesje, API
 
 ### Epik 4: Klient web
 
-- **Autor (EU1):** ⟨student 4⟩ · **Klucz Jira:** ⟨REJ-…⟩ · **Moduł:** `apps/web`
+- **Autor (EU1):** Tomasz Golonko · **Klucz Jira:** ⟨REJ-…⟩ · **Moduł:** `apps/web`
 - **Zakres:** plansza i ręka, zagrywanie z podświetleniem legalnych ruchów, prompty, lobby, animacje i dźwięk.
 - **Historyjki:**
   - `E4-S01` Jako gracz chcę widzieć planszę, rękę, HP i Blood jak w prototypie, aby rozumieć stan gry.
@@ -135,7 +135,7 @@ apps/web (React/TS)  ── Intent ──►  apps/server (Socket.IO, sesje, API
 
 ### Epik 5: Bot AI i symulator
 
-- **Autor (EU1):** ⟨student 5⟩ · **Klucz Jira:** ⟨REJ-…⟩ · **Moduł:** bot, symulator i wyrocznia (powstaną)
+- **Autor (EU1):** Adrian Kozłowski · **Klucz Jira:** ⟨REJ-…⟩ · **Moduł:** bot, symulator i wyrocznia (powstaną)
 - **Zakres:** wyrocznia z prototypu (silnik JS jako wzorzec poprawnych wyników), testy różnicowe, bot na `LegalActions`, symulator bez interfejsu (*headless*), tryb gry z botem.
 - **Historyjki:**
   - `E5-S01` Jako inżynier reguł chcę uruchomić silnik prototypu w Node z seedem, aby mieć wzorcowe wyniki.
@@ -147,7 +147,7 @@ apps/web (React/TS)  ── Intent ──►  apps/server (Socket.IO, sesje, API
 
 ### Epik 6: Platforma — konta, dane, wdrożenie, jakość
 
-- **Autor (EU1):** ⟨student 6⟩ · **Klucz Jira:** ⟨REJ-…⟩ · **Moduł:** CI/CD, `tests/`, baza, konta
+- **Autor (EU1):** Dawid Janczyło · **Klucz Jira:** ⟨REJ-…⟩ · **Moduł:** CI/CD, `tests/`, baza, konta
 - **Zakres:** CI (automatyczne budowanie i testy) i testy E2E (end-to-end, całej aplikacji), konta graczy, PostgreSQL, wdrożenie demo, dokumentacja w Confluence (EU5/EU6).
 - **Historyjki:**
   - `E6-S01` Jako zespół chcę zielone CI z testem E2E, aby każdy PR był automatycznie sprawdzony.
@@ -184,7 +184,7 @@ Każdy student jest PO w co najmniej jednym sprincie. Mamy 6 sprintów (S0–S5)
 | S1 | ⟨student⟩ | pierwszy planning z podziałem na taski ≤ 4 h, Burndown |
 | S2 | ⟨student⟩ | pilnowanie pojemności (sprint najbardziej obciążony) |
 | S3 | ⟨student⟩ | integracja walki, Review z graczami |
-| S4 | ⟨student⟩ | planowanie wokół przerwy świątecznej |
+| S4 | Gabriel Ostaszewski | planowanie wokół przerwy świątecznej |
 | S5 | ⟨student⟩ | stabilizacja, dokumentacja, demo i turniej |
 
 ### 6.2 RACI
