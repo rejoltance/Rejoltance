@@ -73,4 +73,12 @@ describe('matches over Socket.IO', () => {
 
     expect(result).toEqual({ ok: false, error: expect.stringContaining('Invalid intent') });
   });
+
+  it('rejects a malformed startSandbox request at the Zod boundary', async () => {
+    const result = await new Promise<Ack<MatchView>>((resolve) =>
+      client.emit('startSandbox', { deckA: '', deckB: 'OG C.', seed: -1 }, resolve),
+    );
+
+    expect(result).toEqual({ ok: false, error: expect.stringContaining('Invalid startSandbox request') });
+  });
 });

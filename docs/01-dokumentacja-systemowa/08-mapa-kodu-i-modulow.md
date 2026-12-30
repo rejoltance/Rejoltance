@@ -77,4 +77,5 @@ Testy leżą przy kodzie: `packages/*/test`, `apps/server/test`, `apps/web/src/*
 | **Walidacja katalogu 159 kart i 4 talii startowych względem słownika DSL** | **Zaimplementowane w `packages/content`** | `packages/content/test`. |
 | **Tryb piaskownicy w przeglądarce przez Socket.IO (`startSandbox`, `sendIntent`)** | **Zaimplementowane w `apps/server` i `apps/web`** | `apps/server/test` (prawdziwe połączenie Socket.IO) i testy Vitest klienta. |
 | **Kroki rundy (`unitStep`, `mixedStep`, `actionStep`), zagrywanie jednostek, walka na 4 liniach, efekty kart DSL** | **Zaplanowane w backlogu (`E1`, `E2`).** Na razie rzucają czytelny błąd `NotImplementedError`. | Specyfikacje `GIVEN/WHEN/THEN` w `openspec/specs/`. |
-| **Pokoje 1v1 PvP, bot AI, konta użytkowników, Deckbuilder** | **Zaplanowane w backlogu (`E3`, `E5`, `E6`)** | — |
+| **Pokoje 1v1 PvP na kod z projekcją *Fog of War*** | **Zaimplementowane w `apps/server`** (`roomCode.ts`, `sessions.ts`, `app.ts`, protokół `createRoom`/`joinRoom`) | `apps/server/test/sessions.test.ts`, `apps/server/test/pvp.test.ts`. |
+| **Bot AI, konta użytkowników, Deckbuilder** | **Zaplanowane w backlogu (`E5`, `E6`)** | — |
