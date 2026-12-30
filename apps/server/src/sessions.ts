@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import type { CreateRoomResponse, DomainEvent, Intent, MatchView } from '@rejoltance/contracts';
 import type { CardCatalog } from '@rejoltance/content';
 import { IllegalIntentError, toView, toViewerEvents, type MatchEngine, type MatchState } from '@rejoltance/engine';
@@ -83,7 +83,11 @@ export class MatchSessionManager {
   }
 
   get activeMatches(): number {
-    return this.#sessions.size;
+    let count = 0;
+    for (const session of this.#sessions.values()) {
+      if (session.state.result === null) count++;
+    }
+    return count;
   }
 
   get waitingRooms(): number {
@@ -98,17 +102,23 @@ export class MatchSessionManager {
     const matchId = this.#newMatchId();
     const matchSeed = seed ?? this.#nextSeed();
     const { state } = this.#engine.newMatch({ matchId, seed: matchSeed, deckSeatA: this.#deck(deckA), deckSeatB: this.#deck(deckB) });
+    this.handleDisconnect(ownerId);
     this.#sessions.set(matchId, { id: matchId, seed: matchSeed, mode: 'sandbox', roomCode: null, seats: [ownerId, ownerId], state, intents: [] });
     return toView(this.#catalog, this.#engine, state, 0);
   }
 
   createRoom(socketId: string, deckName: string): CreateRoomResponse {
     this.#deck(deckName);
-    this.handleDisconnect(socketId);
-    if (this.#roomsByCode.size >= this.#maxRooms) throw new IllegalIntentError('Maximum number of rooms reached.');
+    const previousCode = this.#waitingCodeBySocket.get(socketId);
+    if (previousCode === undefined && this.#roomsByCode.size >= this.#maxRooms) {
+      throw new IllegalIntentError('Maximum number of rooms reached.');
+    }
 
+    // Allocate the new room before discarding the host's previous waiting room so failures stay atomic.
     const roomCode = this.#allocateRoomCode();
     const matchId = this.#newMatchId();
+    if (previousCode !== undefined) this.handleDisconnect(socketId);
+
     this.#roomsByCode.set(roomCode, { status: 'waiting', roomCode, matchId, hostSocketId: socketId, hostDeckName: deckName });
     this.#waitingCodeBySocket.set(socketId, roomCode);
     return { roomCode, matchId };
@@ -125,6 +135,9 @@ export class MatchSessionManager {
     const deckSeatB = this.#deck(deckName);
     const matchSeed = this.#nextSeed();
     const { state, events } = this.#engine.newMatch({ matchId: room.matchId, seed: matchSeed, deckSeatA, deckSeatB });
+
+    // Close the guest's own waiting room only after validation and match creation succeed.
+    this.handleDisconnect(socketId);
 
     const session: MatchSession = {
       id: room.matchId,
@@ -153,6 +166,11 @@ export class MatchSessionManager {
     const result = this.#engine.reduce(session.state, seat, intent);
     session.state = result.state;
     session.intents.push({ seat, intent });
+
+    // Release the room code once the match finishes so maxRooms counts only waiting/active rooms.
+    if (result.state.result !== null && session.roomCode !== null) {
+      this.#roomsByCode.delete(session.roomCode);
+    }
 
     const updates = this.#buildUpdates(session, result.state, result.events);
     const callerUpdate = updates[seat];
@@ -201,7 +219,18 @@ export class MatchSessionManager {
 
   #newMatchId(): string {
     const stamp = this.#now().toISOString().replace(/\D/g, '').slice(0, 14);
-    return `m-${stamp}-${randomInt(1000, 10000)}`;
+    for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
+      const candidate = `m-${stamp}-${randomUUID().slice(0, 12)}`;
+      if (!this.#sessions.has(candidate) && !this.#hasWaitingMatchId(candidate)) return candidate;
+    }
+    throw new Error('Could not allocate a unique matchId.');
+  }
+
+  #hasWaitingMatchId(matchId: string): boolean {
+    for (const room of this.#roomsByCode.values()) {
+      if (room.matchId === matchId) return true;
+    }
+    return false;
   }
 
   #deck(name: string): number[] {

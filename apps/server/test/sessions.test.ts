@@ -41,6 +41,15 @@ describe('MatchSessionManager rooms', () => {
     expect(() => stuck.createRoom('host-2', 'OG P.')).toThrow(IllegalIntentError);
   });
 
+  it('keeps the previous waiting room intact if reallocating a new code fails', () => {
+    const manager = makeManager({ nextRoomCode: () => 'SAME2' });
+    const first = manager.createRoom('host-1', 'OG C.');
+
+    expect(() => manager.createRoom('host-1', 'OG P.')).toThrow('Could not allocate a unique room code.');
+    expect(manager.waitingRooms).toBe(1);
+    expect(manager.joinRoom('guest-1', first.roomCode, 'OG P.').callerView.matchId).toBe(first.matchId);
+  });
+
   it('rejects unknown decks without corrupting the waiting room', () => {
     const manager = makeManager({ nextRoomCode: () => 'ABCDE' });
 
@@ -69,6 +78,24 @@ describe('MatchSessionManager rooms', () => {
     expect(next.roomCode).toBe('BBBB2');
   });
 
+  it('releases maxRooms and decrements activeMatches when a match finishes while keeping replay intents', () => {
+    let n = 0;
+    const codes = ['MATCH', 'NEXT2'];
+    const manager = makeManager({ maxRooms: 1, nextRoomCode: () => codes[n++] ?? 'FULL2' });
+
+    const first = manager.createRoom('host-1', 'OG C.');
+    manager.joinRoom('guest-1', first.roomCode, 'OG P.');
+    expect(manager.activeMatches).toBe(1);
+    expect(() => manager.createRoom('host-2', 'OG B.')).toThrow('Maximum number of rooms reached.');
+
+    manager.apply(first.matchId, 'host-1', { type: 'surrender' });
+    expect(manager.activeMatches).toBe(0);
+    expect(manager.getRecordedIntents(first.matchId)).toEqual([{ seat: 0, intent: { type: 'surrender' } }]);
+
+    const second = manager.createRoom('host-2', 'OG B.');
+    expect(second.roomCode).toBe('NEXT2');
+  });
+
   it('closes the previous waiting room when the same socket calls createRoom again', () => {
     let n = 0;
     const codes = ['FIRST', 'SEC22'];
@@ -80,6 +107,28 @@ describe('MatchSessionManager rooms', () => {
     expect(manager.waitingRooms).toBe(1);
     expect(() => manager.joinRoom('guest-1', first.roomCode, 'OG B.')).toThrow('Room not found.');
     expect(manager.joinRoom('guest-1', second.roomCode, 'OG B.').callerView.yourSeat).toBe(1);
+  });
+
+  it('closes a player waiting room only after a valid joinRoom or createSandbox succeeds', () => {
+    let n = 0;
+    const codes = ['ROOMA', 'ROOMB', 'ROOMC'];
+    const manager = makeManager({ nextRoomCode: () => codes[n++] ?? 'ROOMD' });
+
+    const roomA = manager.createRoom('player-a', 'OG C.');
+    const roomB = manager.createRoom('player-b', 'OG P.');
+
+    expect(() => manager.joinRoom('player-b', 'ZZZZZ', 'OG P.')).toThrow('Room not found.');
+    expect(() => manager.joinRoom('player-b', roomA.roomCode, 'Invalid')).toThrow("Unknown starter deck 'Invalid'.");
+    expect(manager.waitingRooms).toBe(2);
+
+    manager.joinRoom('player-b', roomA.roomCode, 'OG P.');
+    expect(manager.waitingRooms).toBe(0);
+    expect(() => manager.joinRoom('player-c', roomB.roomCode, 'OG B.')).toThrow('Room not found.');
+
+    const roomC = manager.createRoom('sandbox-user', 'OG C.');
+    manager.createSandbox('sandbox-user', 'OG C.', 'OG P.', 1);
+    expect(manager.waitingRooms).toBe(0);
+    expect(() => manager.joinRoom('player-c', roomC.roomCode, 'OG B.')).toThrow('Room not found.');
   });
 
   it('rejects joining your own room and records intents with their seat', () => {
@@ -96,5 +145,15 @@ describe('MatchSessionManager rooms', () => {
       { seat: 0, intent: { type: 'mulligan', cardInstanceIds: [] } },
       { seat: 1, intent: { type: 'mulligan', cardInstanceIds: [] } },
     ]);
+  });
+
+  it('generates distinct matchIds even when the clock does not advance', () => {
+    const manager = makeManager({ now: () => new Date('2026-12-30T10:00:00.000Z') });
+    const ids = new Set<string>();
+    for (let i = 0; i < 30; i++) {
+      ids.add(manager.createSandbox(`owner-${i}`, 'OG C.', 'OG P.', i).matchId);
+    }
+    expect(ids.size).toBe(30);
+    expect(manager.activeMatches).toBe(30);
   });
 });

@@ -116,8 +116,8 @@ Legenda statusu: ✅ zaimplementowane i przetestowane · 🟡 częściowo · ⏳
 
 | ID | Reguła | Źródło | Test | Story | Status |
 |---|---|---|---|---|---|
-| R-80 | Fog of war: ręka i talia przeciwnika tylko jako liczby | (prototyp łamie) | `projection.test.ts: R80_*` | — | ✅ |
+| R-80 | Fog of war: ręka i talia przeciwnika tylko jako liczby | (prototyp łamie) | `projection.test.ts: R80_*`, `pvp.test.ts: R80_*` | — | ✅ |
 | R-81 | Identyfikatory instancji nie zdradzają kolejności talii | (prototyp łamie) | — (konstrukcja `Draw`) | E3-S02 | 🟡 |
-| R-82 | Walidacja intencji i miejsca; sekwencyjnie per mecz | — | `ServerTests` (częściowo) | E3-S02 | 🟡 |
+| R-82 | Walidacja intencji i miejsca; sekwencyjnie per mecz | — | `server.test.ts`, `pvp.test.ts: R82_*` | E3-S02 | 🟡 |
 | R-83 | Determinizm: seed + intencje = ten sam stan | (prototyp: `Math.random`) | `determinism.test.ts: R83_*` | E5-S02 | ✅ |
 | R-84 | Decyzje przez `PendingInteraction`, bez losowania | (prototyp: `botPick`) | `projection.test.ts: R84_*` | E1-S08 | 🟡 mulligan |

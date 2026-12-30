@@ -54,23 +54,25 @@ export function buildServer(options: BuildServerOptions = {}): GameServer {
 
   const io = new Server<ClientToServerEvents, ServerToClientEvents>(app.server, { serveClient: false });
 
+  const logError = (error: unknown) => app.log.error(error);
+
   io.on('connection', (socket) => {
     socket.on('startSandbox', (request, ack) => {
-      reply(ack, () => {
+      reply(ack, logError, () => {
         const data = parseRequest(StartSandboxRequestSchema, request, 'Invalid startSandbox request');
         return sessions.createSandbox(socket.id, data.deckA, data.deckB, data.seed);
       });
     });
 
     socket.on('createRoom', (request, ack) => {
-      reply(ack, () => {
+      reply(ack, logError, () => {
         const data = parseRequest(CreateRoomRequestSchema, request, 'Invalid createRoom request');
         return sessions.createRoom(socket.id, data.deckName);
       });
     });
 
     socket.on('joinRoom', (request, ack) => {
-      reply(ack, () => {
+      reply(ack, logError, () => {
         const data = parseRequest(JoinRoomRequestSchema, request, 'Invalid joinRoom request');
         const { callerView, updates } = sessions.joinRoom(socket.id, data.roomCode, data.deckName);
         emitUpdates(io, updates);
@@ -79,7 +81,7 @@ export function buildServer(options: BuildServerOptions = {}): GameServer {
     });
 
     socket.on('sendIntent', (request, ack) => {
-      reply(ack, () => {
+      reply(ack, logError, () => {
         // Contract check at the boundary: anything that is not a valid Intent never reaches the engine.
         const data = parseRequest(SendIntentRequestSchema, request, 'Invalid intent');
         const { callerView, updates } = sessions.apply(data.matchId, socket.id, data.intent);
@@ -110,7 +112,7 @@ function emitUpdates(io: Server<ClientToServerEvents, ServerToClientEvents>, upd
 }
 
 /** Rule errors go back to the caller as a message; anything else is a server bug and is logged. */
-function reply<T>(ack: (result: Ack<T>) => void, action: () => T): void {
+function reply<T>(ack: (result: Ack<T>) => void, onError: (error: unknown) => void, action: () => T): void {
   if (typeof ack !== 'function') return;
   try {
     ack({ ok: true, value: action() });
@@ -119,7 +121,7 @@ function reply<T>(ack: (result: Ack<T>) => void, action: () => T): void {
       ack({ ok: false, error: error.message });
       return;
     }
-    console.error(error);
+    onError(error);
     ack({ ok: false, error: 'Internal server error.' });
   }
 }
