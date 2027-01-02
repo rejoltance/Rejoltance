@@ -105,6 +105,7 @@ describe('seat authorization and intent guard (R-81, R-82)', () => {
     const onLeak = (payload: MatchUpdatePayload) => leaked.push(payload);
     host.on('matchUpdated', onLeak);
     guest.on('matchUpdated', onLeak);
+    owner.on('matchUpdated', onLeak);
 
     const pvpAttempt = await sendIntent(stranger, room.matchId, { type: 'mulligan', cardInstanceIds: [] });
     const sandboxAttempt = await sendIntent(stranger, sandbox.matchId, { type: 'mulligan', cardInstanceIds: [] });
@@ -112,6 +113,7 @@ describe('seat authorization and intent guard (R-81, R-82)', () => {
 
     host.off('matchUpdated', onLeak);
     guest.off('matchUpdated', onLeak);
+    owner.off('matchUpdated', onLeak);
 
     expect(pvpAttempt).toEqual({ ok: false, error: 'You are not a player in this match.' });
     expect(sandboxAttempt).toEqual({ ok: false, error: 'You are not a player in this match.' });

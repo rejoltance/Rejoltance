@@ -98,6 +98,9 @@ export class MatchSessionManager {
   }
 
   createSandbox(ownerId: string, deckA: string, deckB: string, seed?: number): MatchView {
+    if (this.#hasActivePvpMatch(ownerId)) {
+      throw new IllegalIntentError('You are already in an active match.');
+    }
     const matchId = this.#newMatchId();
     const matchSeed = seed ?? this.#nextSeed();
     const { state } = this.#engine.newMatch({ matchId, seed: matchSeed, deckSeatA: this.#deck(deckA), deckSeatB: this.#deck(deckB) });

@@ -159,7 +159,7 @@ describe('MatchSessionManager rooms', () => {
     expect(manager.activeMatches).toBe(30);
   });
 
-  it('blocks createRoom and joinRoom while a socket is in an active PvP match and unblocks after surrender', () => {
+  it('blocks createRoom, joinRoom and createSandbox while a socket is in an active PvP match and unblocks after surrender', () => {
     let n = 0;
     const codes = ['PLAY1', 'OPEN2', 'NEW33'];
     const manager = makeManager({ nextRoomCode: () => codes[n++] ?? 'MORE4' });
@@ -170,11 +170,14 @@ describe('MatchSessionManager rooms', () => {
 
     expect(() => manager.createRoom('host-1', 'OG C.')).toThrow('You are already in an active match.');
     expect(() => manager.joinRoom('host-1', other.roomCode, 'OG C.')).toThrow('You are already in an active match.');
+    expect(() => manager.createSandbox('host-1', 'OG C.', 'OG P.', 1)).toThrow('You are already in an active match.');
     expect(() => manager.createRoom('guest-1', 'OG P.')).toThrow('You are already in an active match.');
     expect(() => manager.joinRoom('guest-1', other.roomCode, 'OG P.')).toThrow('You are already in an active match.');
+    expect(() => manager.createSandbox('guest-1', 'OG C.', 'OG P.', 2)).toThrow('You are already in an active match.');
 
     manager.apply(active.matchId, 'host-1', { type: 'surrender' });
 
+    expect(manager.createSandbox('host-1', 'OG C.', 'OG P.', 1).yourSeat).toBe(0);
     expect(manager.createRoom('host-1', 'OG C.').roomCode).toBe('NEW33');
     expect(manager.joinRoom('guest-1', other.roomCode, 'OG P.').callerView.matchId).toBe(other.matchId);
   });
@@ -211,6 +214,7 @@ describe('assertIntentAuthorized', () => {
     const fake = makeFakeEngine({
       0: [
         { kind: 'playCard', cardInstanceId: 7, lanes: [0, 2] },
+        { kind: 'playCard', cardInstanceId: 9, lanes: null },
         { kind: 'surrender', cardInstanceId: null, lanes: null },
       ],
       1: [{ kind: 'surrender', cardInstanceId: null, lanes: null }],
@@ -228,9 +232,13 @@ describe('assertIntentAuthorized', () => {
     expect(() => assertIntentAuthorized(fake, state, 0, { type: 'playCard', cardInstanceId: 8, lane: 0, targets: [] })).toThrow(
       "Action 'playCard' is not allowed now.",
     );
+    expect(() => assertIntentAuthorized(fake, state, 0, { type: 'playCard', cardInstanceId: 9, lane: null, targets: [] })).not.toThrow();
+    expect(() => assertIntentAuthorized(fake, state, 0, { type: 'playCard', cardInstanceId: 9, lane: 0, targets: [] })).toThrow(
+      "Action 'playCard' is not allowed now.",
+    );
   });
 
-  it('rejects off-turn intents except surrender and legal pending answers, and blocks finished matches', () => {
+  it('rejects off-turn intents except surrender and legal pending answers, enforces strict legalActions on-turn, and blocks finished matches', () => {
     const fake = makeFakeEngine({
       0: [{ kind: 'surrender', cardInstanceId: null, lanes: null }],
       1: [
@@ -248,7 +256,13 @@ describe('assertIntentAuthorized', () => {
     expect(() =>
       assertIntentAuthorized(fake, state, 1, { type: 'answerPending', pendingId: 'p1', targets: [] }),
     ).not.toThrow();
-    expect(() => assertIntentAuthorized(fake, state, 0, { type: 'endStep' })).not.toThrow();
+    expect(() => assertIntentAuthorized(fake, state, 0, { type: 'endStep' })).toThrow("Action 'endStep' is not allowed now.");
+    expect(() => assertIntentAuthorized(fake, state, 0, { type: 'playCard', cardInstanceId: 7, lane: 0, targets: [] })).toThrow(
+      "Action 'playCard' is not allowed now.",
+    );
+    expect(() => assertIntentAuthorized(fake, state, 0, { type: 'answerPending', pendingId: 'p1', targets: [] })).toThrow(
+      "Action 'answerPending' is not allowed now.",
+    );
 
     const finished: MatchState = { ...state, phase: 'finished', activeSeat: null, result: { winnerSeat: 0, reason: 'surrender' } };
     expect(() => assertIntentAuthorized(fake, finished, 0, { type: 'surrender' })).toThrow('The match is already finished.');

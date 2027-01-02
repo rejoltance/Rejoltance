@@ -3,8 +3,6 @@ import { IllegalIntentError, type MatchEngine, type MatchState } from '@rejoltan
 
 export type Seat = 0 | 1;
 
-const DEFERRED_ENGINE_INTENTS = new Set<Intent['type']>(['playCard', 'endStep', 'answerPending']);
-
 /** Resolves the seat controlled by `socketId`, rejecting sockets that do not belong to this match (R-82). */
 export function resolveSeat(mode: 'sandbox' | 'pvp', seats: readonly [string, string], socketId: string): Seat {
   if (mode === 'sandbox') {
@@ -20,14 +18,13 @@ function matchesLegalAction(action: LegalAction, intent: Intent): boolean {
   if (action.kind !== intent.type) return false;
   if (intent.type !== 'playCard') return true;
   if (action.cardInstanceId !== null && action.cardInstanceId !== intent.cardInstanceId) return false;
-  if (action.lanes !== null && (intent.lane === null || !action.lanes.includes(intent.lane))) return false;
-  return true;
+  if (action.lanes === null) return intent.lane === null;
+  return intent.lane !== null && action.lanes.includes(intent.lane);
 }
 
 /**
  * Validates that `seat` may submit `intent` in `state` before the engine executes it (R-82).
- * Unimplemented engine intents are deferred to `engine.reduce` when not off-turn and not already
- * enumerated in `legalActions`, preserving fail-loud `NotImplementedError` (R-68).
+ * Enforces `engine.legalActions(state, seat)` strictly with no bypass for missing action kinds.
  */
 export function assertIntentAuthorized(engine: MatchEngine, state: MatchState, seat: Seat, intent: Intent): void {
   if (state.result !== null) throw new IllegalIntentError('The match is already finished.');
@@ -38,8 +35,6 @@ export function assertIntentAuthorized(engine: MatchEngine, state: MatchState, s
   if (state.activeSeat !== null && state.activeSeat !== seat && intent.type !== 'surrender') {
     throw new IllegalIntentError('It is not your turn.');
   }
-
-  if (DEFERRED_ENGINE_INTENTS.has(intent.type) && !legal.some((action) => action.kind === intent.type)) return;
 
   throw new IllegalIntentError(`Action '${intent.type}' is not allowed now.`);
 }
