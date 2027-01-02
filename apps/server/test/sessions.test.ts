@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { LegalAction } from '@rejoltance/contracts';
 import { loadCatalog } from '@rejoltance/content';
-import { createEngine, IllegalIntentError } from '@rejoltance/engine';
+import { createEngine, IllegalIntentError, type MatchEngine, type MatchState } from '@rejoltance/engine';
+import { assertIntentAuthorized } from '../src/intentGuard.ts';
 import { generateRoomCode, normalizeRoomCode, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from '../src/roomCode.ts';
 import { MatchSessionManager } from '../src/sessions.ts';
 
@@ -155,5 +157,100 @@ describe('MatchSessionManager rooms', () => {
     }
     expect(ids.size).toBe(30);
     expect(manager.activeMatches).toBe(30);
+  });
+
+  it('blocks createRoom and joinRoom while a socket is in an active PvP match and unblocks after surrender', () => {
+    let n = 0;
+    const codes = ['PLAY1', 'OPEN2', 'NEW33'];
+    const manager = makeManager({ nextRoomCode: () => codes[n++] ?? 'MORE4' });
+
+    const active = manager.createRoom('host-1', 'OG C.');
+    const other = manager.createRoom('host-2', 'OG B.');
+    manager.joinRoom('guest-1', active.roomCode, 'OG P.');
+
+    expect(() => manager.createRoom('host-1', 'OG C.')).toThrow('You are already in an active match.');
+    expect(() => manager.joinRoom('host-1', other.roomCode, 'OG C.')).toThrow('You are already in an active match.');
+    expect(() => manager.createRoom('guest-1', 'OG P.')).toThrow('You are already in an active match.');
+    expect(() => manager.joinRoom('guest-1', other.roomCode, 'OG P.')).toThrow('You are already in an active match.');
+
+    manager.apply(active.matchId, 'host-1', { type: 'surrender' });
+
+    expect(manager.createRoom('host-1', 'OG C.').roomCode).toBe('NEW33');
+    expect(manager.joinRoom('guest-1', other.roomCode, 'OG P.').callerView.matchId).toBe(other.matchId);
+  });
+
+  it('distinguishes waiting matchId only for the host', () => {
+    const manager = makeManager({ nextRoomCode: () => 'WAIT2' });
+    const room = manager.createRoom('host-1', 'OG C.');
+
+    expect(() => manager.apply(room.matchId, 'host-1', { type: 'surrender' })).toThrow(
+      `Match '${room.matchId}' has not started yet.`,
+    );
+    expect(() => manager.apply(room.matchId, 'stranger-1', { type: 'surrender' })).toThrow(
+      `Match '${room.matchId}' does not exist.`,
+    );
+  });
+});
+
+describe('assertIntentAuthorized', () => {
+  const makeFakeEngine = (actionsBySeat: Record<0 | 1, LegalAction[]>): MatchEngine => ({
+    newMatch: engine.newMatch,
+    reduce: engine.reduce,
+    legalActions: (_state, seat) => (seat === 0 ? actionsBySeat[0] : actionsBySeat[1]),
+  });
+
+  const baseState = (): MatchState => ({
+    ...engine.newMatch({ matchId: 'fake', seed: 1, deckSeatA: catalog.starterDecks[0]!.cards, deckSeatB: catalog.starterDecks[0]!.cards }).state,
+    round: 1,
+    phase: 'unitStep',
+    activeSeat: 0,
+    firstSeat: 0,
+  });
+
+  it('checks playCard cardInstanceId and lanes against legalActions', () => {
+    const fake = makeFakeEngine({
+      0: [
+        { kind: 'playCard', cardInstanceId: 7, lanes: [0, 2] },
+        { kind: 'surrender', cardInstanceId: null, lanes: null },
+      ],
+      1: [{ kind: 'surrender', cardInstanceId: null, lanes: null }],
+    });
+    const state = baseState();
+
+    expect(() => assertIntentAuthorized(fake, state, 0, { type: 'playCard', cardInstanceId: 7, lane: 0, targets: [] })).not.toThrow();
+    expect(() => assertIntentAuthorized(fake, state, 0, { type: 'playCard', cardInstanceId: 7, lane: 2, targets: [] })).not.toThrow();
+    expect(() => assertIntentAuthorized(fake, state, 0, { type: 'playCard', cardInstanceId: 7, lane: 1, targets: [] })).toThrow(
+      "Action 'playCard' is not allowed now.",
+    );
+    expect(() => assertIntentAuthorized(fake, state, 0, { type: 'playCard', cardInstanceId: 7, lane: null, targets: [] })).toThrow(
+      "Action 'playCard' is not allowed now.",
+    );
+    expect(() => assertIntentAuthorized(fake, state, 0, { type: 'playCard', cardInstanceId: 8, lane: 0, targets: [] })).toThrow(
+      "Action 'playCard' is not allowed now.",
+    );
+  });
+
+  it('rejects off-turn intents except surrender and legal pending answers, and blocks finished matches', () => {
+    const fake = makeFakeEngine({
+      0: [{ kind: 'surrender', cardInstanceId: null, lanes: null }],
+      1: [
+        { kind: 'answerPending', cardInstanceId: null, lanes: null },
+        { kind: 'surrender', cardInstanceId: null, lanes: null },
+      ],
+    });
+    const state = baseState();
+
+    expect(() => assertIntentAuthorized(fake, state, 1, { type: 'endStep' })).toThrow('It is not your turn.');
+    expect(() => assertIntentAuthorized(fake, state, 1, { type: 'playCard', cardInstanceId: 7, lane: 0, targets: [] })).toThrow(
+      'It is not your turn.',
+    );
+    expect(() => assertIntentAuthorized(fake, state, 1, { type: 'surrender' })).not.toThrow();
+    expect(() =>
+      assertIntentAuthorized(fake, state, 1, { type: 'answerPending', pendingId: 'p1', targets: [] }),
+    ).not.toThrow();
+    expect(() => assertIntentAuthorized(fake, state, 0, { type: 'endStep' })).not.toThrow();
+
+    const finished: MatchState = { ...state, phase: 'finished', activeSeat: null, result: { winnerSeat: 0, reason: 'surrender' } };
+    expect(() => assertIntentAuthorized(fake, finished, 0, { type: 'surrender' })).toThrow('The match is already finished.');
   });
 });
