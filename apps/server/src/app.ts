@@ -11,7 +11,7 @@ import {
   type ServerToClientEvents,
 } from '@rejoltance/contracts';
 import { isUnit, loadCatalog, type CardCatalog } from '@rejoltance/content';
-import { createEngine, IllegalIntentError, NotImplementedError } from '@rejoltance/engine';
+import { createEngine, IllegalIntentError, NotImplementedError, type MatchEngine } from '@rejoltance/engine';
 import { MatchSessionManager, type SeatUpdate, type SessionManagerOptions } from './sessions.ts';
 
 export interface GameServer {
@@ -22,6 +22,7 @@ export interface GameServer {
 
 export interface BuildServerOptions extends SessionManagerOptions {
   catalog?: CardCatalog;
+  engine?: MatchEngine;
   logger?: boolean;
 }
 
@@ -32,7 +33,7 @@ interface SafeParseSchema<T> {
 /** Builds the server without listening, so tests can use `app.inject` or listen on a random port. */
 export function buildServer(options: BuildServerOptions = {}): GameServer {
   const catalog = options.catalog ?? loadCatalog();
-  const engine = createEngine(catalog);
+  const engine = options.engine ?? createEngine(catalog);
   const sessions = new MatchSessionManager(catalog, engine, options);
   const app = Fastify({ logger: options.logger ?? false });
 

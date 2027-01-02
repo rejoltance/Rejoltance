@@ -2,9 +2,8 @@ import { randomInt, randomUUID } from 'node:crypto';
 import type { CreateRoomResponse, DomainEvent, Intent, MatchView } from '@rejoltance/contracts';
 import type { CardCatalog } from '@rejoltance/content';
 import { IllegalIntentError, toView, toViewerEvents, type MatchEngine, type MatchState } from '@rejoltance/engine';
+import { assertIntentAuthorized, resolveSeat, type Seat } from './intentGuard.ts';
 import { generateRoomCode, normalizeRoomCode } from './roomCode.ts';
-
-export type Seat = 0 | 1;
 
 export interface RecordedIntent {
   readonly seat: Seat;
@@ -99,6 +98,9 @@ export class MatchSessionManager {
   }
 
   createSandbox(ownerId: string, deckA: string, deckB: string, seed?: number): MatchView {
+    if (this.#hasActivePvpMatch(ownerId)) {
+      throw new IllegalIntentError('You are already in an active match.');
+    }
     const matchId = this.#newMatchId();
     const matchSeed = seed ?? this.#nextSeed();
     const { state } = this.#engine.newMatch({ matchId, seed: matchSeed, deckSeatA: this.#deck(deckA), deckSeatB: this.#deck(deckB) });
@@ -108,6 +110,9 @@ export class MatchSessionManager {
   }
 
   createRoom(socketId: string, deckName: string): CreateRoomResponse {
+    if (this.#hasActivePvpMatch(socketId)) {
+      throw new IllegalIntentError('You are already in an active match.');
+    }
     this.#deck(deckName);
     const previousCode = this.#waitingCodeBySocket.get(socketId);
     if (previousCode === undefined && this.#roomsByCode.size >= this.#maxRooms) {
@@ -125,6 +130,9 @@ export class MatchSessionManager {
   }
 
   joinRoom(socketId: string, rawCode: string, deckName: string): ApplyResult {
+    if (this.#hasActivePvpMatch(socketId)) {
+      throw new IllegalIntentError('You are already in an active match.');
+    }
     const roomCode = normalizeRoomCode(rawCode);
     const room = this.#roomsByCode.get(roomCode);
     if (!room) throw new IllegalIntentError('Room not found.');
@@ -160,9 +168,15 @@ export class MatchSessionManager {
 
   apply(matchId: string, socketId: string, intent: Intent): ApplyResult {
     const session = this.#sessions.get(matchId);
-    if (!session) throw new IllegalIntentError(`Match '${matchId}' does not exist.`);
+    if (!session) {
+      if (this.#isHostOfWaitingMatch(matchId, socketId)) {
+        throw new IllegalIntentError(`Match '${matchId}' has not started yet.`);
+      }
+      throw new IllegalIntentError(`Match '${matchId}' does not exist.`);
+    }
 
-    const seat = this.#seatOf(session, socketId);
+    const seat = resolveSeat(session.mode, session.seats, socketId);
+    assertIntentAuthorized(this.#engine, session.state, seat, intent);
     const result = this.#engine.reduce(session.state, seat, intent);
     session.state = result.state;
     session.intents.push({ seat, intent });
@@ -199,14 +213,22 @@ export class MatchSessionManager {
     }));
   }
 
-  #seatOf(session: MatchSession, socketId: string): Seat {
-    if (session.mode === 'sandbox') {
-      if (session.seats[0] !== socketId) throw new IllegalIntentError('You are not a player in this match.');
-      return 0;
+  #hasActivePvpMatch(socketId: string): boolean {
+    for (const session of this.#sessions.values()) {
+      if (session.mode === 'pvp' && session.state.result === null && (session.seats[0] === socketId || session.seats[1] === socketId)) {
+        return true;
+      }
     }
-    if (session.seats[0] === socketId) return 0;
-    if (session.seats[1] === socketId) return 1;
-    throw new IllegalIntentError('You are not a player in this match.');
+    return false;
+  }
+
+  #isHostOfWaitingMatch(matchId: string, socketId: string): boolean {
+    for (const room of this.#roomsByCode.values()) {
+      if (room.status === 'waiting' && room.matchId === matchId && room.hostSocketId === socketId) {
+        return true;
+      }
+    }
+    return false;
   }
 
   #allocateRoomCode(): string {
